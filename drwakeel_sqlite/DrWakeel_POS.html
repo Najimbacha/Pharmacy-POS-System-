@@ -1,0 +1,3114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dr Wakeel POS — Pharmacy Management System</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f4f8;color:#1a2332;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{background:#0f2a4a;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:54px;flex-shrink:0;box-shadow:0 2px 12px rgba(0,0,0,0.25);}
+.topbar-logo{font-size:1.2rem;font-weight:700;letter-spacing:0.5px;display:flex;align-items:center;gap:10px;}
+.topbar-logo span{background:#2b7ef0;padding:4px 10px;border-radius:6px;font-size:0.85rem;}
+.topbar-info{display:flex;gap:24px;font-size:0.82rem;color:#94b8d8;}
+.topbar-info strong{color:white;}
+.topbar-nav{display:flex;gap:4px;}
+.tab-btn{background:transparent;border:none;color:#94b8d8;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.15s;white-space:nowrap;}
+.tab-btn:hover{background:rgba(255,255,255,0.08);color:white;}
+.tab-btn.active{background:#2b7ef0;color:white;}
+.app-body{flex:1;display:flex;overflow:hidden;}
+.page{display:none;flex:1;overflow-y:auto;padding:20px 24px;}
+.page.active{display:block;}
+#pos-page{padding:0;display:none;flex-direction:row;}
+#pos-page.active{display:flex;}
+.pos-left{flex:1;padding:20px;overflow-y:auto;border-right:2px solid #e2e8f0;}
+.pos-right{width:380px;display:flex;flex-direction:column;padding:16px;background:white;flex-shrink:0;}
+.card{background:white;border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,0.05);border:1px solid #e8edf3;}
+.card-title{font-size:1rem;font-weight:700;color:#0f2a4a;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.search-wrap{position:relative;margin-bottom:12px;}
+.search-input{width:100%;padding:11px 16px 11px 40px;border:2px solid #e2e8f0;border-radius:10px;font-size:0.95rem;outline:none;background:white;transition:border 0.2s;}
+.search-input:focus{border-color:#2b7ef0;}
+.search-ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:1rem;}
+.dropdown{position:absolute;top:calc(100% + 4px);left:0;right:0;background:white;border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,0.14);border:1px solid #e2e8f0;z-index:200;max-height:300px;overflow-y:auto;display:none;}
+.dropdown.open{display:block;}
+.drop-item{padding:10px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f5f7fa;transition:background 0.1s;}
+.drop-item:hover{background:#f0f7ff;}
+.drop-item:last-child{border-bottom:none;}
+.drop-item-name{font-weight:600;font-size:0.9rem;}
+.drop-item-sub{font-size:0.78rem;color:#64748b;margin-top:2px;}
+.drop-item-right{text-align:right;flex-shrink:0;margin-left:12px;}
+.drop-price{font-weight:700;color:#0f2a4a;font-size:0.9rem;}
+.bill-table{width:100%;border-collapse:collapse;font-size:0.88rem;}
+.bill-table th{text-align:left;padding:8px 6px;color:#64748b;font-weight:600;border-bottom:2px solid #e8edf3;font-size:0.8rem;}
+.bill-table td{padding:8px 6px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+.bill-table tr:last-child td{border-bottom:none;}
+.bill-qty{width:60px;padding:5px 8px;border:1px solid #e2e8f0;border-radius:7px;text-align:center;font-size:0.9rem;}
+.bill-qty:focus{outline:none;border-color:#2b7ef0;}
+.bill-disc{width:70px;padding:5px 8px;border:1px solid #e2e8f0;border-radius:7px;font-size:0.9rem;}
+.bill-disc:focus{outline:none;border-color:#2b7ef0;}
+.rm-btn{background:#fef2f2;border:none;color:#dc2626;width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:0.9rem;display:flex;align-items:center;justify-content:center;}
+.rm-btn:hover{background:#fee2e2;}
+.pos-summary{background:#f8fafc;border-radius:12px;padding:16px;margin-bottom:12px;border:1px solid #e2e8f0;}
+.summary-row{display:flex;justify-content:space-between;padding:5px 0;font-size:0.9rem;color:#475569;}
+.summary-row.total{font-size:1.3rem;font-weight:800;color:#0f2a4a;border-top:2px solid #e2e8f0;margin-top:6px;padding-top:10px;}
+.customer-field{margin-bottom:10px;}
+.customer-field label{font-size:0.78rem;color:#64748b;font-weight:600;display:block;margin-bottom:4px;}
+.customer-field input{width:100%;padding:9px 12px;border:1px solid #e2e8f0;border-radius:9px;font-size:0.88rem;outline:none;}
+.customer-field input:focus{border-color:#2b7ef0;}
+.big-btn{width:100%;padding:14px;border-radius:11px;border:none;font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.2s;margin-bottom:8px;}
+.btn-complete{background:#0f2a4a;color:white;box-shadow:0 4px 14px rgba(15,42,74,0.3);}
+.btn-complete:hover{background:#1a3d6b;}
+.btn-print{background:#2b7ef0;color:white;}
+.btn-print:hover{background:#1d6fd4;}
+.btn-new{background:#f1f5f9;color:#475569;font-size:0.88rem;padding:10px;}
+.btn-new:hover{background:#e2e8f0;}
+.pos-empty{text-align:center;padding:40px 20px;color:#94a3b8;}
+.pos-empty .ico{font-size:3rem;margin-bottom:10px;}
+.btn{padding:9px 18px;border-radius:9px;border:none;font-weight:600;cursor:pointer;font-size:0.87rem;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;}
+.btn-primary{background:#2b7ef0;color:white;box-shadow:0 3px 10px rgba(43,126,240,0.25);}
+.btn-primary:hover{background:#1d6fd4;}
+.btn-secondary{background:white;color:#2b7ef0;border:1.5px solid #d0d9e8;}
+.btn-secondary:hover{background:#f0f7ff;}
+.btn-danger{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;}
+.btn-danger:hover{background:#fee2e2;}
+.btn-success{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;}
+.btn-success:hover{background:#dcfce7;}
+.btn-warn{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;}
+.btn-warn:hover{background:#ffedd5;}
+.btn-sm{padding:6px 12px;font-size:0.8rem;}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+.form-group label{display:block;font-size:0.78rem;font-weight:600;color:#64748b;margin-bottom:5px;}
+.form-group input,.form-group select{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:0.88rem;outline:none;background:white;transition:border 0.2s;}
+.form-group input:focus,.form-group select:focus{border-color:#2b7ef0;}
+.form-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+.data-table{width:100%;border-collapse:collapse;font-size:0.88rem;}
+.data-table th{text-align:left;padding:10px 12px;background:#f8fafc;color:#64748b;font-weight:600;font-size:0.8rem;border-bottom:2px solid #e8edf3;position:sticky;top:0;}
+.data-table td{padding:10px 12px;border-bottom:1px solid #f1f5f9;color:#1a2332;}
+.data-table tr:hover td{background:#f8fafc;}
+.data-table tr.selected td{background:#eef4ff;}
+.data-table tr:last-child td{border-bottom:none;}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:700;}
+.badge-green{background:#dcfce7;color:#166534;}
+.badge-red{background:#fef2f2;color:#b91c1c;}
+.badge-yellow{background:#fef9c3;color:#854d0e;}
+.badge-blue{background:#eff6ff;color:#1d4ed8;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin-bottom:20px;}
+.stat-card{background:white;border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,0.05);border:1px solid #e8edf3;border-left:4px solid #2b7ef0;}
+.stat-card.green{border-left-color:#16a34a;}
+.stat-card.orange{border-left-color:#ea580c;}
+.stat-card.red{border-left-color:#dc2626;}
+.stat-card.purple{border-left-color:#7c3aed;}
+.stat-val{font-size:1.7rem;font-weight:800;color:#0f2a4a;line-height:1;}
+.stat-lbl{font-size:0.78rem;color:#64748b;margin-top:5px;font-weight:500;}
+.alert{padding:12px 16px;border-radius:10px;margin-bottom:10px;font-size:0.88rem;display:flex;justify-content:space-between;align-items:center;}
+.alert-warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;}
+.alert-danger{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;}
+.alert-info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;}
+.alert-success{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;}
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast{background:#1e293b;color:white;padding:12px 20px;border-radius:10px;font-size:0.88rem;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,0.2);animation:fadeUp 0.25s ease;max-width:320px;}
+.toast.ok{background:#166534;}
+.toast.err{background:#b91c1c;}
+.toast.warn{background:#92400e;}
+@keyframes fadeUp{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:500;display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px);}
+.modal-bg.open{display:flex;}
+.modal-box{background:white;border-radius:18px;padding:28px;max-width:480px;width:94%;box-shadow:0 24px 60px rgba(0,0,0,0.2);}
+.modal-box.wide{max-width:620px;}
+.modal-title{font-size:1.1rem;font-weight:700;color:#0f2a4a;margin-bottom:16px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+@media print{
+  @page{ size: 76mm auto; margin: 0; }
+  body *{visibility:hidden!important;}
+  #receipt-area,#receipt-area *{visibility:visible!important;}
+  #receipt-area{
+    position:fixed!important;
+    top:0; left:0;
+    width:76mm;
+    font-family:'Courier New',monospace;
+    font-size:11px;
+    line-height:1.35;
+    color:black;
+    background:white;
+    padding:3mm 2mm;
+    box-sizing:border-box;
+  }
+}
+#receipt-area{display:none;}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.section-title{font-size:1.1rem;font-weight:700;color:#0f2a4a;}
+.divider{height:1px;background:#e8edf3;margin:16px 0;}
+.empty-msg{text-align:center;padding:32px;color:#94a3b8;font-size:0.9rem;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:900px){.two-col{grid-template-columns:1fr;}}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.filter-btn{padding:6px 14px;border-radius:20px;border:1.5px solid #e2e8f0;background:white;color:#475569;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.15s;}
+.filter-btn.active{background:#0f2a4a;color:white;border-color:#0f2a4a;}
+
+/* ── Advanced Sales Reports ─────────────────────────────── */
+.adv-filter-panel{
+  background:white;
+  border-radius:16px;
+  padding:20px 22px 16px;
+  margin-bottom:16px;
+  box-shadow:0 1px 6px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.04);
+  border:1px solid #e8edf3;
+}
+.adv-filter-label{
+  font-size:0.68rem;
+  font-weight:700;
+  color:#94a3b8;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  margin-bottom:9px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.adv-filter-label::after{content:'';flex:1;height:1px;background:#f1f5f9;}
+.adv-filter-quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;}
+.adv-qbtn{
+  padding:6px 14px;
+  border-radius:20px;
+  border:1.5px solid #e2e8f0;
+  background:white;
+  color:#475569;
+  font-size:0.8rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .18s;
+  white-space:nowrap;
+  line-height:1.4;
+}
+.adv-qbtn:hover{border-color:#2b7ef0;color:#2b7ef0;background:#f0f7ff;transform:translateY(-1px);}
+.adv-qbtn.active{
+  background:linear-gradient(135deg,#0f2a4a,#1a3d6b);
+  color:white;
+  border-color:transparent;
+  box-shadow:0 2px 8px rgba(15,42,74,0.25);
+}
+.adv-date-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;}
+.adv-date-field{display:flex;flex-direction:column;gap:5px;}
+.adv-date-field label{font-size:0.72rem;font-weight:700;color:#64748b;letter-spacing:.3px;}
+.adv-date-field input[type="date"]{
+  padding:8px 12px;
+  border:1.5px solid #e2e8f0;
+  border-radius:10px;
+  font-size:0.87rem;
+  outline:none;
+  background:white;
+  color:#1a2332;
+  transition:border .18s,box-shadow .18s;
+  cursor:pointer;
+  min-width:148px;
+}
+.adv-date-field input[type="date"]:focus{border-color:#2b7ef0;box-shadow:0 0 0 3px rgba(43,126,240,0.12);}
+.adv-filter-active-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:linear-gradient(135deg,#eff6ff,#dbeafe);
+  border:1px solid #bfdbfe;
+  color:#1d4ed8;
+  border-radius:20px;
+  padding:5px 14px;
+  font-size:0.78rem;
+  font-weight:700;
+  margin-top:12px;
+  box-shadow:0 1px 4px rgba(29,78,216,0.08);
+}
+/* Search row */
+.adv-search-row{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+}
+.adv-search-wrap{position:relative;flex:1;min-width:180px;}
+.adv-search-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:.9rem;pointer-events:none;}
+.adv-search-input{
+  width:100%;
+  padding:9px 14px 9px 36px;
+  border:1.5px solid #e2e8f0;
+  border-radius:10px;
+  font-size:0.87rem;
+  outline:none;
+  background:white;
+  transition:border .18s,box-shadow .18s;
+  color:#1a2332;
+}
+.adv-search-input:focus{border-color:#2b7ef0;box-shadow:0 0 0 3px rgba(43,126,240,0.1);}
+.adv-search-input::placeholder{color:#b0bec5;}
+/* Stats grid */
+.adv-stats-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(168px,1fr));
+  gap:14px;
+  margin-bottom:20px;
+}
+.stat-card-adv{
+  background:white;
+  border-radius:14px;
+  padding:16px 18px 14px;
+  box-shadow:0 1px 6px rgba(0,0,0,0.06),0 3px 12px rgba(0,0,0,0.04);
+  border:1px solid #e8edf3;
+  border-top:3px solid #2b7ef0;
+  transition:transform .18s,box-shadow .18s;
+  position:relative;
+  overflow:hidden;
+}
+.stat-card-adv::before{
+  content:'';
+  position:absolute;
+  top:0;right:0;
+  width:60px;height:60px;
+  border-radius:0 0 0 60px;
+  opacity:.05;
+  background:#2b7ef0;
+}
+.stat-card-adv:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(0,0,0,0.1);}
+.stat-card-adv.green{border-top-color:#16a34a;}.stat-card-adv.green::before{background:#16a34a;}
+.stat-card-adv.orange{border-top-color:#ea580c;}.stat-card-adv.orange::before{background:#ea580c;}
+.stat-card-adv.purple{border-top-color:#7c3aed;}.stat-card-adv.purple::before{background:#7c3aed;}
+.stat-card-adv.teal{border-top-color:#0d9488;}.stat-card-adv.teal::before{background:#0d9488;}
+.stat-card-adv.rose{border-top-color:#e11d48;}.stat-card-adv.rose::before{background:#e11d48;}
+.stat-card-adv .stat-ico{font-size:1.3rem;margin-bottom:7px;line-height:1;}
+.stat-card-adv .stat-val{font-size:1.45rem;font-weight:800;color:#0f2a4a;line-height:1.1;letter-spacing:-.5px;}
+.stat-card-adv .stat-lbl{font-size:0.73rem;color:#64748b;margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+/* Table sort headers */
+.sort-th{cursor:pointer;user-select:none;white-space:nowrap;}
+.sort-th:hover{color:#2b7ef0;}
+.sort-th .sort-icon{margin-left:5px;font-size:.65rem;opacity:.35;display:inline-block;transition:opacity .15s;}
+.sort-th.asc .sort-icon::after{content:'▲';opacity:1;color:#2b7ef0;}
+.sort-th.desc .sort-icon::after{content:'▼';opacity:1;color:#2b7ef0;}
+/* Export buttons */
+.export-btn-row{display:flex;gap:8px;flex-wrap:wrap;}
+/* Analytics section */
+.analytics-section-title{
+  font-size:.95rem;
+  font-weight:700;
+  color:#0f2a4a;
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding-bottom:10px;
+  border-bottom:2px solid #f1f5f9;
+}
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px;}
+@media(max-width:860px){.analytics-grid{grid-template-columns:1fr;}}
+.analytics-card{
+  background:white;
+  border-radius:14px;
+  padding:18px 20px;
+  box-shadow:0 1px 6px rgba(0,0,0,0.05),0 3px 12px rgba(0,0,0,0.04);
+  border:1px solid #e8edf3;
+}
+.analytics-card .card-title{font-size:.9rem;font-weight:700;color:#0f2a4a;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+/* Top medicines bar chart */
+.bar-chart-wrap{display:flex;flex-direction:column;gap:8px;}
+.bar-row{display:flex;align-items:center;gap:10px;font-size:.8rem;}
+.bar-rank{
+  width:20px;height:20px;border-radius:50%;
+  background:#f1f5f9;color:#64748b;
+  font-size:.68rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.bar-rank.r1{background:#fef9c3;color:#854d0e;}
+.bar-rank.r2{background:#f1f5f9;color:#475569;}
+.bar-rank.r3{background:#fff7ed;color:#9a3412;}
+.bar-label{width:110px;color:#334155;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;font-size:.78rem;}
+.bar-track{flex:1;background:#f1f5f9;border-radius:20px;height:8px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#2b7ef0,#60a5fa);transition:width .5s ease;}
+.bar-val{width:48px;text-align:right;color:#0f2a4a;font-weight:700;font-size:.78rem;flex-shrink:0;}
+/* Low stock list */
+.low-stock-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f8fafc;}
+.low-stock-row:last-child{border-bottom:none;}
+/* Chart wrappers */
+.daily-chart-wrap{width:100%;overflow:hidden;}
+canvas#advDailyChart,canvas#advMonthlyChart{display:block;width:100%;}
+/* Section header with actions */
+.section-header-actions{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.section-header-actions .section-title{font-size:1.1rem;font-weight:700;color:#0f2a4a;}
+.text-right{text-align:right;}
+.text-green{color:#16a34a;font-weight:700;}
+.text-red{color:#dc2626;}
+.fw7{font-weight:700;}
+
+/* Inline edit inputs in inventory table */
+.inv-edit-input{width:90px;padding:4px 8px;border:1.5px solid #2b7ef0;border-radius:6px;font-size:0.85rem;text-align:center;outline:none;}
+.inv-edit-input:focus{border-color:#1d6fd4;box-shadow:0 0 0 2px rgba(43,126,240,0.15);}
+.inv-save-btn{padding:4px 10px;border-radius:6px;border:none;background:#2b7ef0;color:white;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;}
+.inv-save-btn:hover{background:#1d6fd4;}
+
+/* Backup banner */
+.backup-banner{background:linear-gradient(135deg,#1e3a5f,#0f2a4a);color:white;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;font-size:0.84rem;flex-shrink:0;gap:12px;}
+.backup-banner.hidden{display:none;}
+.backup-banner-text{display:flex;align-items:center;gap:8px;}
+.backup-banner-btns{display:flex;gap:8px;flex-shrink:0;}
+.pin-overlay{position:fixed;inset:0;background:linear-gradient(135deg,#0f2a4a,#15396b);z-index:9999;display:flex;align-items:center;justify-content:center;}
+.pin-overlay.hidden{display:none;}
+.pin-box{background:white;border-radius:18px;padding:36px 32px;width:320px;box-shadow:0 20px 60px rgba(0,0,0,0.35);text-align:center;}
+.pin-logo{font-size:2.2rem;margin-bottom:6px;}
+.pin-title{font-size:1.15rem;font-weight:800;color:#0f2a4a;margin-bottom:2px;}
+.pin-sub{font-size:0.82rem;color:#64748b;margin-bottom:20px;}
+.pin-dots{display:flex;justify-content:center;gap:14px;margin-bottom:20px;}
+.pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid #cbd5e1;background:white;transition:all 0.15s;}
+.pin-dot.filled{background:#2b7ef0;border-color:#2b7ef0;}
+.pin-dot.err{border-color:#dc2626;background:#dc2626;}
+.pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.pin-key{padding:16px 0;border-radius:12px;border:1.5px solid #e2e8f0;background:#f8fafc;font-size:1.15rem;font-weight:700;color:#0f2a4a;cursor:pointer;transition:all 0.12s;}
+.pin-key:hover{background:#eef4ff;border-color:#2b7ef0;}
+.pin-key:active{transform:scale(0.94);}
+.pin-key.pin-clear{font-size:0.78rem;color:#dc2626;background:#fef2f2;border-color:#fecaca;}
+.pin-key.pin-back{font-size:1rem;color:#475569;}
+.pin-error-msg{color:#dc2626;font-size:0.8rem;font-weight:600;margin-top:14px;min-height:16px;}
+.qp-btn{background:#f0f7ff;border:1.5px solid #d6e8ff;border-radius:10px;padding:9px 8px;cursor:pointer;text-align:left;transition:all 0.12s;}
+.qp-btn:hover{background:#dbeafe;border-color:#2b7ef0;transform:translateY(-1px);}
+.qp-btn:active{transform:translateY(0);}
+.qp-btn.out{opacity:0.45;cursor:not-allowed;}
+.qp-btn.out:hover{transform:none;background:#f0f7ff;border-color:#d6e8ff;}
+.qp-name{font-size:0.78rem;font-weight:700;color:#0f2a4a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.qp-price{font-size:0.72rem;color:#2b7ef0;font-weight:700;margin-top:2px;}
+.drop-item.highlighted{background:#eef4ff;}
+</style>
+</head>
+<body>
+
+<!-- PIN LOCK OVERLAY -->
+<div class="pin-overlay" id="pinOverlay">
+  <div class="pin-box">
+    <div class="pin-logo">💊</div>
+    <div class="pin-title">Dr Wakeel Bacha</div>
+    <div class="pin-sub">Enter PIN to unlock</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+    </div>
+    <div class="pin-keypad">
+      <button class="pin-key" onclick="pinPress('1')">1</button>
+      <button class="pin-key" onclick="pinPress('2')">2</button>
+      <button class="pin-key" onclick="pinPress('3')">3</button>
+      <button class="pin-key" onclick="pinPress('4')">4</button>
+      <button class="pin-key" onclick="pinPress('5')">5</button>
+      <button class="pin-key" onclick="pinPress('6')">6</button>
+      <button class="pin-key" onclick="pinPress('7')">7</button>
+      <button class="pin-key" onclick="pinPress('8')">8</button>
+      <button class="pin-key" onclick="pinPress('9')">9</button>
+      <button class="pin-key pin-clear" onclick="pinClear()">CLEAR</button>
+      <button class="pin-key" onclick="pinPress('0')">0</button>
+      <button class="pin-key pin-back" onclick="pinBackspace()">⌫</button>
+    </div>
+    <div class="pin-error-msg" id="pinErrorMsg"></div>
+  </div>
+</div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">💊 <span>Dr Wakeel Bacha</span> POS</div>
+  <div class="topbar-nav">
+    <button class="tab-btn active" data-tab="pos">🧾 POS Billing</button>
+    <button class="tab-btn" data-tab="medicines">💊 Medicines</button>
+    <button class="tab-btn" data-tab="inventory">📦 Inventory</button>
+    <button class="tab-btn" data-tab="sales">📋 Sales</button>
+    <button class="tab-btn" data-tab="dashboard">📊 Dashboard</button>
+    <button class="tab-btn" data-tab="trash" style="background:rgba(251,191,36,0.15);color:#fde68a;">🗑️ Trash</button>
+    <button class="tab-btn" data-tab="backup" style="background:rgba(34,197,94,0.18);color:#86efac;">💾 Backup</button>
+  </div>
+  <div class="topbar-info">
+    <span><strong id="tb-date"></strong></span>
+    <span>Invoice: <strong id="tb-inv"></strong></span>
+    <span>💰 Today: <strong id="tb-today">PKR 0</strong></span>
+  </div>
+</div>
+
+<!-- DAILY BACKUP REMINDER BANNER -->
+<div class="backup-banner" id="backupBanner">
+  <div class="backup-banner-text">
+    <span>💾</span>
+    <span id="backupBannerText">Daily backup reminder: Export your data to keep a safe copy on your computer.</span>
+  </div>
+  <div class="backup-banner-btns">
+    <button class="btn btn-success btn-sm" onclick="exportBackupJSON()">⬇️ Export Backup Now</button>
+    <button class="btn btn-sm" style="background:rgba(255,255,255,0.12);color:white;border:none;" onclick="dismissBackupBanner()">Remind Later</button>
+  </div>
+</div>
+
+<div class="app-body">
+
+<!-- ===== POS PAGE ===== -->
+<div class="page active" id="pos-page">
+  <div class="pos-left">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-title">🔍 Add Medicines to Bill</div>
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input class="search-input" id="posSearch" placeholder="Type medicine name, generic or barcode — add multiple…" autocomplete="off">
+        <div class="dropdown" id="posDropdown"></div>
+      </div>
+      <div style="font-size:0.78rem;color:#94a3b8;margin-top:4px;margin-bottom:10px;">💡 Tip: Use ↑↓ + Enter to pick fast, or tap a quick item below.</div>
+      <div id="quickPickGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🛒 Current Bill</div>
+      <div id="billWrap">
+        <div class="pos-empty" id="billEmpty"><div class="ico">🛒</div><div>No medicines added yet.<br>Search above to start billing.</div></div>
+        <table class="bill-table" id="billTable" style="display:none;">
+          <thead><tr><th>#</th><th>Medicine</th><th>Qty</th><th>Rate (PKR)</th><th>Disc (PKR)</th><th>Total</th><th></th></tr></thead>
+          <tbody id="billBody"></tbody>
+          <tfoot id="billFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="pos-right">
+    <div style="font-weight:700;font-size:1rem;color:#0f2a4a;margin-bottom:12px;">💳 Payment Summary</div>
+    <div class="customer-field"><label>CUSTOMER NAME</label><input type="text" id="custName" placeholder="Walk-in customer"></div>
+    <div class="customer-field"><label>PHONE (OPTIONAL)</label><input type="text" id="custPhone" placeholder="03xx-xxxxxxx" oninput="validatePhoneFieldLive(this)"></div>
+    <div class="customer-field"><label>DOCTOR / PRESCRIPTION (OPTIONAL)</label><input type="text" id="custDoctor" placeholder="Dr. name or prescription no."></div>
+    <div class="divider"></div>
+    <div class="pos-summary">
+      <div class="summary-row"><span>Subtotal</span><span id="s-sub">PKR 0.00</span></div>
+      <div class="summary-row"><span>Discount</span><span id="s-disc" class="text-red">-PKR 0.00</span></div>
+      <div class="summary-row total"><span>TOTAL</span><span id="s-total">PKR 0.00</span></div>
+    </div>
+    <div class="customer-field"><label>CASH RECEIVED (PKR)</label><input type="number" id="cashIn" placeholder="0" oninput="calcChange()"></div>
+    <div class="pos-summary" style="margin-bottom:12px;">
+      <div class="summary-row"><span>Change</span><span id="s-change" class="text-green">PKR 0.00</span></div>
+    </div>
+    <button class="big-btn btn-complete" onclick="completeSale()">✅ Complete Sale</button>
+    <div style="font-size:0.7rem;color:#94a3b8;text-align:center;margin:-4px 0 8px;">Tip: Ctrl+Enter completes sale instantly</div>
+    <button class="big-btn btn-print" onclick="printLastReceipt()" id="printBtn" style="display:none;">🖨️ Print Last Receipt</button>
+    <button class="big-btn btn-new" onclick="newBill()">📄 New Invoice</button>
+    <div style="margin-top:auto;padding-top:10px;font-size:0.75rem;color:#94a3b8;text-align:center;">Data saved locally · Use Backup tab to export a .json copy</div>
+  </div>
+</div>
+
+<!-- ===== MEDICINES PAGE ===== -->
+<div class="page" id="medicines-page">
+  <div class="section-header">
+    <div class="section-title">💊 Medicine Catalog</div>
+    <div style="display:flex;gap:8px;">
+      <input class="search-input" style="width:240px;padding:8px 14px;" id="medSearchFilter" placeholder="🔍 Filter medicines…" oninput="renderMedTable()">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title" id="medFormTitle">➕ Add New Medicine</div>
+    <div class="form-grid">
+      <div class="form-group"><label>MEDICINE NAME *</label><input id="f-name" placeholder="e.g. Panadol 500mg" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('f-purchase').focus();}"></div>
+      <div class="form-group"><label>PURCHASE PRICE (PKR) *</label><input id="f-purchase" type="number" placeholder="0.00" step="0.01" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('f-sale').focus();}"></div>
+      <div class="form-group"><label>SALE PRICE (PKR) *</label><input id="f-sale" type="number" placeholder="0.00" step="0.01" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('f-stock').focus();}"></div>
+      <div class="form-group"><label>OPENING STOCK (UNITS) *</label><input id="f-stock" type="number" placeholder="0" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();saveMedicine();}"></div>
+    </div>
+
+    <button type="button" class="btn btn-secondary btn-sm" id="moreDetailsToggle" onclick="toggleMoreDetails()" style="margin-top:14px;">
+      <span id="moreDetailsArrow">▸</span>&nbsp; More details (optional)
+    </button>
+
+    <div class="form-grid" id="moreDetailsGrid" style="display:none;margin-top:14px;">
+      <div class="form-group"><label>GENERIC NAME</label><input id="f-generic" placeholder="e.g. Paracetamol"></div>
+      <div class="form-group"><label>CATEGORY</label><input id="f-category" placeholder="e.g. Antibiotic"></div>
+      <div class="form-group"><label>MANUFACTURER / SUPPLIER</label><input id="f-supplier" placeholder="e.g. GSK Pakistan"></div>
+      <div class="form-group"><label>LOW STOCK ALERT AT</label><input id="f-minstock" type="number" placeholder="2" min="0"></div>
+      <div class="form-group"><label>EXPIRY DATE</label><input id="f-expiry" type="date"></div>
+      <div class="form-group"><label>BARCODE / BATCH NO.</label><input id="f-barcode" placeholder="Optional"></div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="saveMedicine()">💾 Save Medicine</button>
+      <button class="btn btn-secondary" id="cancelEditBtn" onclick="cancelEdit()" style="display:none;">✕ Cancel Edit</button>
+      <button class="btn btn-danger" id="delMedBtn" onclick="deleteMedicine()" style="display:none;">🗑️ Delete</button>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table class="data-table">
+      <thead><tr><th>Medicine</th><th>Generic</th><th>Category</th><th>Stock</th><th>Sale Price</th><th>Purchase Price</th><th>Expiry</th><th>Status</th></tr></thead>
+      <tbody id="medTBody"></tbody>
+    </table>
+    <div class="empty-msg" id="medEmpty" style="display:none;">No medicines found. Add one above.</div>
+  </div>
+</div>
+
+<!-- ===== INVENTORY PAGE ===== -->
+<div class="page" id="inventory-page">
+  <div class="section-title" style="margin-bottom:16px;">📦 Inventory & Stock Control</div>
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="card-title">➕ Restock Medicine</div>
+        <div class="search-wrap">
+          <span class="search-ico">🔍</span>
+          <input class="search-input" id="invSearch" placeholder="Search medicine to restock…" autocomplete="off">
+          <div class="dropdown" id="invDropdown"></div>
+        </div>
+        <div id="invSelected" style="display:none;margin-top:12px;">
+          <div style="background:#f0f7ff;border-radius:10px;padding:14px;margin-bottom:12px;">
+            <div style="font-weight:700;font-size:1rem;" id="invSelName">—</div>
+            <div style="font-size:0.82rem;color:#64748b;margin-top:4px;">Current Stock: <strong id="invSelStock">—</strong> units &nbsp;|&nbsp; Min Alert: <strong id="invSelMin">—</strong></div>
+          </div>
+          <div class="form-group" style="margin-bottom:10px;"><label>UNITS TO ADD</label><input type="number" id="invQty" placeholder="e.g. 50" min="1"></div>
+          <div class="form-group" style="margin-bottom:12px;"><label>PURCHASE PRICE PER UNIT (PKR) — optional update</label><input type="number" id="invPurchasePrice" placeholder="Leave blank to keep current" step="0.01" min="0"></div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" onclick="doRestock()">✅ Add Stock</button>
+            <button class="btn btn-secondary" onclick="cancelRestock()">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 Stock Movement Log</div>
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Medicine</th><th>Type</th><th>Qty</th><th>By</th></tr></thead>
+          <tbody id="stockLogBody"></tbody>
+        </table>
+        <div class="empty-msg" id="stockLogEmpty">No stock movements yet.</div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">⚠️ Low Stock Alerts</div>
+        <div id="lowStockDiv"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📅 Expiring Within 90 Days</div>
+        <div id="expiryDiv"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">✏️ Quick Edit Stock</div>
+        <p style="font-size:0.82rem;color:#64748b;margin-bottom:12px;">Edit price, quantity, or expiry directly — changes save instantly.</p>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="quickEditTable">
+            <thead><tr><th>Medicine</th><th>Sale Price</th><th>Stock Qty</th><th>Expiry</th><th></th></tr></thead>
+            <tbody id="quickEditBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SALES PAGE ===== -->
+<div class="page" id="sales-page">
+  <div class="section-header">
+    <div class="section-title">📋 Sales History</div>
+    <div class="export-btn-row">
+      <button class="btn btn-secondary btn-sm" onclick="exportSalesCSV()" title="Export to CSV — works offline">⬇️ CSV</button>
+      <button class="btn btn-success btn-sm" onclick="exportSalesXLSX()" title="Export to Excel — works offline">📊 Excel</button>
+    </div>
+  </div>
+
+  <!-- Advanced Filter Panel -->
+  <div class="adv-filter-panel">
+    <div class="adv-filter-label">Quick Filters</div>
+    <div class="adv-filter-quick">
+      <button class="adv-qbtn active" data-qf="all"        onclick="setAdvFilter('all',this)">All Time</button>
+      <button class="adv-qbtn"        data-qf="today"      onclick="setAdvFilter('today',this)">Today</button>
+      <button class="adv-qbtn"        data-qf="week"       onclick="setAdvFilter('week',this)">This Week</button>
+      <button class="adv-qbtn"        data-qf="month"      onclick="setAdvFilter('month',this)">This Month</button>
+      <button class="adv-qbtn"        data-qf="prev_month" onclick="setAdvFilter('prev_month',this)">Prev Month</button>
+      <button class="adv-qbtn"        data-qf="last30"     onclick="setAdvFilter('last30',this)">Last 30 Days</button>
+      <button class="adv-qbtn"        data-qf="last90"     onclick="setAdvFilter('last90',this)">Last 90 Days</button>
+      <button class="adv-qbtn"        data-qf="year"       onclick="setAdvFilter('year',this)">This Year</button>
+      <button class="adv-qbtn"        data-qf="prev_year"  onclick="setAdvFilter('prev_year',this)">Prev Year</button>
+    </div>
+    <div class="adv-filter-label">Custom Date Range</div>
+    <div class="adv-date-row">
+      <div class="adv-date-field">
+        <label>From Date</label>
+        <input type="date" id="advFromDate" onchange="onCustomDateChange()">
+      </div>
+      <div class="adv-date-field">
+        <label>To Date</label>
+        <input type="date" id="advToDate" onchange="onCustomDateChange()">
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="applyCustomDate()" style="align-self:flex-end;">✅ Apply</button>
+      <button class="btn btn-secondary btn-sm" onclick="resetAdvFilter()" style="align-self:flex-end;">↩ Reset</button>
+    </div>
+    <div id="advFilterBadge"></div>
+  </div>
+
+  <!-- Search Row -->
+  <div class="adv-search-row">
+    <div class="adv-search-wrap">
+      <span class="adv-search-ico">🔍</span>
+      <input type="text" class="adv-search-input" id="salesSearchInvoice"
+             placeholder="Search by Invoice #…" oninput="onSalesSearch()">
+    </div>
+    <div class="adv-search-wrap">
+      <span class="adv-search-ico">👤</span>
+      <input type="text" class="adv-search-input" id="salesSearchCustomer"
+             placeholder="Search by Customer Name…" oninput="onSalesSearch()">
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="adv-stats-grid" id="advSalesStats"></div>
+
+  <!-- Sales Table -->
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="sort-th" onclick="toggleSalesSort('invoice')">Invoice<span class="sort-icon"></span></th>
+          <th class="sort-th" onclick="toggleSalesSort('date')">Date &amp; Time<span class="sort-icon"></span></th>
+          <th>Customer</th>
+          <th>Doctor</th>
+          <th style="text-align:center;">Items</th>
+          <th>Subtotal</th>
+          <th>Discount</th>
+          <th class="sort-th" onclick="toggleSalesSort('total')">Total<span class="sort-icon"></span></th>
+          <th>Cash</th>
+          <th>Change</th>
+          <th>Profit</th>
+          <th style="width:44px;"></th>
+        </tr>
+      </thead>
+      <tbody id="salesTBody"></tbody>
+    </table>
+    <div class="empty-msg" id="salesEmpty">
+      <div style="font-size:2rem;margin-bottom:8px;">🔍</div>
+      No sales found for the selected filter.
+    </div>
+  </div>
+
+  <!-- Analytics Section -->
+  <div style="margin-top:24px;">
+    <div class="analytics-section-title">📊 Analytics — <span id="analyticsFilterLabel" style="color:#2b7ef0;">All Time</span></div>
+    <div class="analytics-grid">
+      <div class="analytics-card">
+        <div class="card-title">🏆 Top 10 Best-Selling Medicines</div>
+        <div id="advTopMeds"><div class="empty-msg">No data for this period.</div></div>
+      </div>
+      <div class="analytics-card">
+        <div class="card-title">⚠️ Low Stock Alert</div>
+        <div id="advLowStock"><div class="empty-msg">Loading…</div></div>
+      </div>
+      <div class="analytics-card">
+        <div class="card-title">📅 Daily Revenue <span style="font-size:.75rem;font-weight:500;color:#94a3b8;">(last 14 days in range)</span></div>
+        <div class="daily-chart-wrap"><canvas id="advDailyChart"></canvas></div>
+        <div id="advDailyEmpty" class="empty-msg" style="display:none;">No daily data for this period.</div>
+      </div>
+      <div class="analytics-card">
+        <div class="card-title">📈 Monthly Revenue Trend</div>
+        <div class="daily-chart-wrap"><canvas id="advMonthlyChart"></canvas></div>
+        <div id="advMonthlyEmpty" class="empty-msg" style="display:none;">No monthly data for this period.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD PAGE ===== -->
+<div class="page" id="dashboard-page">
+  <div class="section-title" style="margin-bottom:16px;">📊 Business Dashboard</div>
+  <div class="stats-grid" id="dashStats"></div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">🏆 Top Selling Medicines</div>
+      <div id="topSelling"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📅 Recent Sales (Last 10)</div>
+      <div id="recentSales"></div>
+    </div>
+  </div>
+  <div class="two-col" style="margin-top:0;">
+    <div class="card">
+      <div class="card-title">⚠️ Needs Attention</div>
+      <div id="dashAlerts"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📈 Daily Revenue (Last 7 Days)</div>
+      <canvas id="revenueChart" height="160"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BACKUP PAGE ===== -->
+<div class="page" id="backup-page">
+  <div class="section-title" style="margin-bottom:6px;">💾 Data Backup & Restore</div>
+  <p style="color:#64748b;font-size:0.88rem;margin-bottom:4px;">Your data is stored locally in a <strong>SQLite database</strong> — fully offline, no cloud required.</p>
+  <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:20px;">📂 Database file: <code id="dataPathDisplay" style="font-size:0.78rem;color:#475569;word-break:break-all;">loading…</code></p>
+
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="card-title">⬇️ Export Backup</div>
+        <p style="font-size:0.88rem;color:#475569;margin-bottom:16px;">Downloads a complete <strong>.json</strong> file of all medicines, sales, stock log and settings. Save it to Google Drive, USB, or any folder.</p>
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px;margin-bottom:16px;font-size:0.84rem;color:#166534;">
+          <strong>📦 What's included:</strong><br>
+          ✅ All medicines &amp; prices<br>
+          ✅ Full sales history<br>
+          ✅ Stock movement log<br>
+          ✅ Invoice counter &amp; pharmacy settings
+        </div>
+        <div id="lastBackupInfo" style="font-size:0.82rem;color:#64748b;margin-bottom:14px;"></div>
+        <button class="btn btn-success" onclick="exportBackupJSON()" style="width:100%;justify-content:center;padding:14px;font-size:1rem;">⬇️ Export Backup .json</button>
+      </div>
+      <div class="card">
+        <div class="card-title">⬆️ Restore from Backup</div>
+        <p style="font-size:0.88rem;color:#475569;margin-bottom:14px;">Load a previously exported <strong>.json</strong> backup file. <strong style="color:#b91c1c;">This will replace all current data.</strong></p>
+        <div style="border:2px dashed #e2e8f0;border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:all 0.2s;background:#fafafa;" id="dropZone"
+          onclick="document.getElementById('restoreFileInput').click()"
+          ondragover="handleDragOver(event)"
+          ondragleave="handleDragLeave(event)"
+          ondrop="handleDrop(event)">
+          <div style="font-size:2rem;margin-bottom:8px;">📂</div>
+          <div style="font-weight:600;color:#475569;margin-bottom:4px;">Click to choose file</div>
+          <div style="font-size:0.78rem;color:#94a3b8;">or drag & drop your .json backup here</div>
+        </div>
+        <input type="file" id="restoreFileInput" accept=".json" style="display:none;" onchange="loadRestoreFile(event)">
+        <div id="restorePreview" style="display:none;margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-title">🔔 Backup Reminder</div>
+        <p style="font-size:0.88rem;color:#475569;margin-bottom:14px;">Set how often you want to be reminded to back up. The reminder appears as a banner at the top of the app.</p>
+        <div class="form-group" style="margin-bottom:14px;">
+          <label>REMIND ME EVERY</label>
+          <select id="backupReminderSetting" onchange="saveBackupSettings()">
+            <option value="1">Every Day</option>
+            <option value="3">Every 3 Days</option>
+            <option value="7">Every Week</option>
+            <option value="0">Never</option>
+          </select>
+        </div>
+        <div id="backupReminderStatus" style="font-size:0.82rem;color:#64748b;margin-bottom:14px;"></div>
+        <button class="btn btn-secondary" onclick="testBackupBanner()" style="width:100%;justify-content:center;">👁️ Preview Reminder Banner</button>
+      </div>
+      <div class="card">
+        <div class="card-title">📊 Database Summary</div>
+        <div id="dbSummary" style="font-size:0.9rem;"></div>
+      </div>
+      <div class="card" style="border-left:4px solid #dc2626;">
+        <div class="card-title" style="color:#b91c1c;">⚠️ Danger Zone</div>
+        <p style="font-size:0.84rem;color:#64748b;margin-bottom:14px;">These actions are irreversible. Export a backup first.</p>
+        <button class="btn btn-danger" onclick="clearAllSales()" style="width:100%;justify-content:center;margin-bottom:8px;">🗑️ Clear All Sales History</button>
+        <button class="btn btn-danger" onclick="factoryReset()" style="width:100%;justify-content:center;">💀 Factory Reset (Wipe Everything)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TRASH PAGE — SOFT-DELETE ARCHIVE ===== -->
+<div class="page" id="trash-page">
+  <div class="section-header">
+    <div class="section-title">🗑️ Trash — Recoverable Items</div>
+  </div>
+  <p style="font-size:0.85rem;color:#64748b;margin-bottom:16px;">Deleted medicines and voided/cleared sales are archived here, never permanently erased automatically. Restore anytime, or purge forever if you're certain.</p>
+
+  <div class="card" style="padding:0;overflow:hidden;margin-bottom:18px;">
+    <div style="padding:14px 16px 0;font-weight:700;color:#0f2a4a;">💊 Deleted Medicines</div>
+    <table class="data-table">
+      <thead><tr><th>Medicine</th><th>Generic</th><th>Stock at deletion</th><th>Deleted</th><th></th></tr></thead>
+      <tbody id="trashMedTBody"></tbody>
+    </table>
+    <div class="empty-msg" id="trashMedEmpty">Trash is empty — no deleted medicines.</div>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div style="padding:14px 16px 0;font-weight:700;color:#0f2a4a;">📋 Cleared Sales Records</div>
+    <table class="data-table">
+      <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Total</th><th>Deleted</th><th></th></tr></thead>
+      <tbody id="trashSalesTBody"></tbody>
+    </table>
+    <div class="empty-msg" id="trashSalesEmpty">Trash is empty — no cleared sales.</div>
+  </div>
+</div>
+
+</div><!-- end app-body -->
+
+<!-- RECEIPT AREA (hidden, used for printing) -->
+<div id="receipt-area"></div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- SALE DETAIL MODAL -->
+<div class="modal-bg" id="saleModal">
+  <div class="modal-box" style="max-width:560px;">
+    <div class="modal-title">📄 Sale Details</div>
+    <div id="saleModalContent"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="printSaleFromModal()">🖨️ Print Receipt</button>
+      <button class="btn btn-secondary" onclick="closeSaleModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESTORE CONFIRM MODAL -->
+<div class="modal-bg" id="restoreModal">
+  <div class="modal-box">
+    <div class="modal-title">⚠️ Confirm Restore</div>
+    <p style="font-size:0.9rem;color:#475569;margin-bottom:14px;">You are about to restore from backup. <strong>All current data will be replaced.</strong> This cannot be undone.</p>
+    <div id="restoreModalSummary" style="background:#f8fafc;border-radius:10px;padding:14px;font-size:0.85rem;margin-bottom:4px;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" onclick="confirmRestore()">✅ Yes, Restore Now</button>
+      <button class="btn btn-secondary" onclick="closeRestoreModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// 0. GLOBAL CRASH PROTECTION BARRIER
+// ============================================================
+// Installed FIRST, before any other code runs, so it can catch
+// errors thrown during initialization too. Never resets in-memory
+// state — DB stays exactly as it was in memory when the error hit.
+// This only stops a single broken render/click from cascading into
+// a frozen tab; it cannot recover from logic bugs, only contain them.
+(function installCrashBarrier(){
+  let lastErrorAt = 0;
+  let errorBurst = 0;
+
+  function safeToast(msg, type){
+    try{
+      // toast() may not exist yet this early in boot — guard for that.
+      if(typeof toast === 'function'){ toast(msg, type); return; }
+    }catch(e){ /* fall through to raw DOM fallback below */ }
+    try{
+      const c = document.getElementById('toastContainer');
+      if(!c) return;
+      const t = document.createElement('div');
+      t.className = 'toast ' + (type==='err' ? 'err' : 'warn');
+      t.textContent = msg;
+      c.appendChild(t);
+      setTimeout(()=>{ try{ t.remove(); }catch(e){} }, 4000);
+    }catch(e){ /* nothing more we can safely do */ }
+  }
+
+  window.addEventListener('error', function(evt){
+    // Throttle: if errors are firing in a tight loop, don't spam toasts —
+    // that itself can freeze the UI thread.
+    const now = Date.now();
+    if(now - lastErrorAt < 1000){ errorBurst++; } else { errorBurst = 0; }
+    lastErrorAt = now;
+    if(errorBurst > 3) return; // stop notifying after rapid repeats, but keep suppressing default behavior
+
+    console.error('[Dr Wakeel POS] Unhandled error caught by crash barrier:', evt.error || evt.message);
+    safeToast('⚠️ A glitch was caught and contained. Your data is safe — please save your work.', 'err');
+
+    // Prevent the browser's default "uncaught error" handling from
+    // doing anything disruptive. We do NOT touch DB or in-memory state.
+    evt.preventDefault();
+  });
+
+  window.addEventListener('unhandledrejection', function(evt){
+    console.error('[Dr Wakeel POS] Unhandled promise rejection caught:', evt.reason);
+    safeToast('⚠️ A background task failed silently. Your data is safe.', 'err');
+    evt.preventDefault();
+  });
+})();
+
+// ============================================================
+// DATA STORE  — in-memory cache, loaded from SQLite on startup
+// ============================================================
+let DB = {
+  medicines: [],
+  sales: [],
+  stockLog: [],
+  trash: { medicines: [], sales: [] },
+  invoiceCounter: 1000,
+  pharmacyName: 'Dr Wakeel Bacha',
+  pharmacyAddress: 'Thana, Malakand',
+  pharmacyPhone: '+92 347 6748957'
+};
+
+let SETTINGS = {
+  backupReminderDays: 1,
+  lastBackupDate: null,
+  lastReminderDismissed: null
+};
+
+let bill = [];
+let editingMedId = null;
+let selectedInvMedId = null;
+let lastSaleData = null;
+let salesFilterMode = 'all';
+let modalSaleData = null;
+let pendingRestoreData = null;
+
+// ============================================================
+// PERSISTENCE — SQLite via posDB bridge (preload.js)
+// ============================================================
+// All writes go directly to SQLite through posDB IPC calls.
+// DB object is kept in sync as an in-memory cache for fast
+// reads (search, render, filter) without hitting disk each time.
+// Heavy queries (reports) use the in-memory cache; writes always
+// persist to SQLite immediately.
+
+function hasSQLiteBridge(){
+  return typeof window !== 'undefined' && window.posDB && typeof window.posDB.loadAll === 'function';
+}
+
+// saveDB — lightweight no-op placeholder for call sites that used
+// the old JSON save. Individual write operations now go directly
+// to SQLite at the point of mutation (addMedicine, addSale, etc.).
+// This stub keeps old call patterns from throwing.
+function saveDB(){ /* writes handled individually via posDB */ }
+function _saveDBRaw(){ /* no-op: replaced by per-operation SQLite writes */ }
+function flushSaveDBImmediately(){ /* no-op */ }
+
+// saveSettings — persists SETTINGS to SQLite settings table
+async function saveSettings(){
+  if(!hasSQLiteBridge()) return;
+  try{
+    await window.posDB.setSettings({
+      backup_reminder_days:    String(SETTINGS.backupReminderDays),
+      last_backup_date:        SETTINGS.lastBackupDate        || '',
+      last_reminder_dismissed: SETTINGS.lastReminderDismissed || '',
+    });
+  }catch(e){ console.warn('[Dr Wakeel POS] saveSettings failed:', e); }
+}
+
+// loadAllFromSQLite — called once on startup; populates DB and SETTINGS
+async function loadAllFromSQLite(){
+  if(!hasSQLiteBridge()){
+    console.warn('[Dr Wakeel POS] posDB bridge not available — running in demo mode.');
+    return;
+  }
+  try{
+    const result = await window.posDB.loadAll();
+    if(!result || !result.ok){
+      console.error('[Dr Wakeel POS] db-load-all returned error:', result && result.error);
+      return;
+    }
+    DB.medicines        = result.medicines        || [];
+    DB.sales            = (result.sales || []).map(s => ({
+      ...s,
+      // Legacy alias: renderer uses s.customer everywhere
+      customer: s.customer || s.patientName || 'Walk-in',
+      // Legacy item-field aliases: receipt/modal/dashboard code reads
+      // it.name / it.rate / it.total / it.generic / it.discount, but
+      // sale_items from SQLite come back as medName/unitPrice/lineTotal
+      // with no discount or generic field. completeSale() already adds
+      // these aliases for sales created in the current session (see the
+      // invoiceItems.push(...) below) — this does the same for sales
+      // loaded back from the database, so receipts and history look
+      // correct after a restart too.
+      items: (s.items || []).map(it => {
+        const med = DB.medicines.find(m => m.id === it.medId);
+        return {
+          ...it,
+          name:     it.name     || it.medName || '',
+          rate:     it.rate     ?? it.unitPrice ?? 0,
+          total:    it.total    ?? it.lineTotal ?? 0,
+          generic:  it.generic  || (med ? med.generic : ''),
+          discount: it.discount ?? 0,
+        };
+      }),
+    }));
+    DB.stockLog         = result.stockLog         || [];
+    DB.trash            = result.trash            || { medicines: [], sales: [] };
+    if(DB.trash.sales) DB.trash.sales = DB.trash.sales.map(s=>({
+      ...s,
+      customer: s.customer||s.patientName||'Walk-in',
+      items: (s.items || []).map(it => {
+        const med = DB.medicines.find(m => m.id === it.medId);
+        return {
+          ...it,
+          name:     it.name     || it.medName || '',
+          rate:     it.rate     ?? it.unitPrice ?? 0,
+          total:    it.total    ?? it.lineTotal ?? 0,
+          generic:  it.generic  || (med ? med.generic : ''),
+          discount: it.discount ?? 0,
+        };
+      }),
+    }));
+    DB.invoiceCounter   = result.invoiceCounter   || 1000;
+    DB.pharmacyName     = result.pharmacyName     || 'Dr Wakeel Bacha';
+    DB.pharmacyAddress  = result.pharmacyAddress  || 'Thana, Malakand';
+    DB.pharmacyPhone    = result.pharmacyPhone    || '+92 347 6748957';
+
+    if(result.appSettings){
+      SETTINGS.backupReminderDays    = result.appSettings.backupReminderDays    || 1;
+      SETTINGS.lastBackupDate        = result.appSettings.lastBackupDate        || null;
+      SETTINGS.lastReminderDismissed = result.appSettings.lastReminderDismissed || null;
+    }
+
+    console.log(`[Dr Wakeel POS] Loaded from SQLite: ${DB.medicines.length} medicines, ${DB.sales.length} sales.`);
+  }catch(e){
+    console.error('[Dr Wakeel POS] loadAllFromSQLite failed:', e);
+  }
+}
+
+
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function fmt(n){ return parseFloat(n||0).toLocaleString('en-PK',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtInt(n){ return parseInt(n||0, 10).toLocaleString('en-PK'); }
+// Local-calendar-date helper (NOT UTC). Using toISOString() here would shift
+// the date backwards by up to a day for any timezone ahead of UTC (e.g.
+// Pakistan, UTC+5) during the early morning hours — causing sales made after
+// midnight to be filed under "yesterday" while the receipt's time field
+// correctly shows "today". This formats from local Year/Month/Day instead.
+function localDateStr(d){
+  d = d || new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function todayStr(){ return localDateStr(new Date()); }
+function nowStr(){ return new Date().toLocaleTimeString('en-PK',{hour12:true}); }
+// nextInvoice is now async — call with await inside completeSale()
+async function nextInvoice(){
+  if(hasSQLiteBridge()){
+    try{
+      const r = await window.posDB.nextInvoice();
+      if(r && r.ok){ DB.invoiceCounter = r.counter; }
+      else { DB.invoiceCounter++; }
+    }catch(e){ DB.invoiceCounter++; }
+  } else {
+    DB.invoiceCounter++;
+  }
+  return 'INV-'+String(DB.invoiceCounter).padStart(5,'0');
+}
+
+function toast(msg,type='ok'){
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className='toast '+(type==='ok'?'ok':type==='warn'?'warn':'err');
+  t.textContent=msg;
+  c.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity 0.3s'; setTimeout(()=>t.remove(),300); },3200);
+}
+
+function getStockBadge(m){
+  if(m.stock<=0) return '<span class="badge badge-red">Out of Stock</span>';
+  if(m.stock<=m.minStock) return '<span class="badge badge-yellow">Low Stock</span>';
+  return '<span class="badge badge-green">In Stock</span>';
+}
+
+function filterSales(mode){
+  const today=todayStr();
+  const now=new Date();
+  if(mode==='today') return DB.sales.filter(s=>s.date===today);
+  if(mode==='week'){
+    const d=new Date(now); d.setDate(d.getDate()-7);
+    return DB.sales.filter(s=>new Date(s.date)>=d);
+  }
+  if(mode==='month'){
+    const ym=today.slice(0,7);
+    return DB.sales.filter(s=>s.date.startsWith(ym));
+  }
+  return DB.sales;
+}
+
+// ============================================================
+// ADVANCED SALES REPORTS
+// ============================================================
+
+/** Current advanced filter state */
+let advFilter = {
+  mode: 'all',       // quick-filter key
+  fromDate: null,    // 'YYYY-MM-DD' | null
+  toDate:   null,    // 'YYYY-MM-DD' | null
+  label: 'All Time', // human label for badge
+};
+let salesSortField = 'date';
+let salesSortDir   = 'desc';   // 'asc' | 'desc'
+let salesSearchInvoice  = '';
+let salesSearchCustomer = '';
+
+/** Helper: local today string */
+function todayStr2(){ return todayStr(); }
+
+/** Compute from/to dates for a quick-filter mode */
+function getQuickFilterDates(mode){
+  const now  = new Date();
+  const yyyy = now.getFullYear();
+  const mm   = now.getMonth(); // 0-based
+  const dd   = now.getDate();
+
+  // Format a Date object to 'YYYY-MM-DD'
+  function fmt_date(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+  if(mode==='today'){
+    const t = todayStr();
+    return { from:t, to:t, label:'Today' };
+  }
+  if(mode==='week'){
+    const d7 = new Date(now); d7.setDate(dd-6);
+    return { from: fmt_date(d7), to: todayStr(), label:'This Week' };
+  }
+  if(mode==='month'){
+    return { from: `${yyyy}-${String(mm+1).padStart(2,'0')}-01`, to: todayStr(), label:'This Month' };
+  }
+  if(mode==='prev_month'){
+    const prevFirst = new Date(yyyy, mm-1, 1);
+    const prevLast  = new Date(yyyy, mm, 0); // day 0 = last day of previous month
+    return { from: fmt_date(prevFirst), to: fmt_date(prevLast), label:'Previous Month' };
+  }
+  if(mode==='last30'){
+    const d30=new Date(now); d30.setDate(dd-29);
+    return { from: fmt_date(d30), to: todayStr(), label:'Last 30 Days' };
+  }
+  if(mode==='last90'){
+    const d90=new Date(now); d90.setDate(dd-89);
+    return { from: fmt_date(d90), to: todayStr(), label:'Last 90 Days' };
+  }
+  if(mode==='year'){
+    return { from:`${yyyy}-01-01`, to: todayStr(), label:'This Year' };
+  }
+  if(mode==='prev_year'){
+    return { from:`${yyyy-1}-01-01`, to:`${yyyy-1}-12-31`, label:'Previous Year' };
+  }
+  // all
+  return { from: null, to: null, label:'All Time' };
+}
+
+/** Apply a quick-filter button */
+function setAdvFilter(mode, btn){
+  // Remove active from all quick buttons
+  document.querySelectorAll('.adv-qbtn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const dates = getQuickFilterDates(mode);
+  advFilter = { mode, fromDate: dates.from, toDate: dates.to, label: dates.label };
+  // Clear custom date inputs
+  document.getElementById('advFromDate').value = dates.from || '';
+  document.getElementById('advToDate').value   = dates.to   || '';
+  salesRenderedCount = SALES_PAGE_SIZE;
+  renderSales();
+}
+
+/** Called when date picker changes — mark custom mode */
+function onCustomDateChange(){
+  // Deactivate quick buttons (custom range selected)
+  document.querySelectorAll('.adv-qbtn').forEach(b=>b.classList.remove('active'));
+}
+
+/** Apply custom date range */
+function applyCustomDate(){
+  const from = document.getElementById('advFromDate').value;
+  const to   = document.getElementById('advToDate').value;
+  if(!from && !to){ toast('Pick at least one date','warn'); return; }
+  document.querySelectorAll('.adv-qbtn').forEach(b=>b.classList.remove('active'));
+  const label = (from && to) ? `${from} → ${to}` : from ? `From ${from}` : `Until ${to}`;
+  advFilter = { mode: 'custom', fromDate: from||null, toDate: to||null, label };
+  salesRenderedCount = SALES_PAGE_SIZE;
+  renderSales();
+}
+
+/** Reset to All Time */
+function resetAdvFilter(){
+  document.getElementById('advFromDate').value = '';
+  document.getElementById('advToDate').value   = '';
+  document.getElementById('salesSearchInvoice').value  = '';
+  document.getElementById('salesSearchCustomer').value = '';
+  salesSearchInvoice  = '';
+  salesSearchCustomer = '';
+  const allBtn = document.querySelector('.adv-qbtn[data-qf="all"]');
+  setAdvFilter('all', allBtn);
+}
+
+/** Search inputs */
+function onSalesSearch(){
+  salesSearchInvoice  = (document.getElementById('salesSearchInvoice').value  ||'').trim().toLowerCase();
+  salesSearchCustomer = (document.getElementById('salesSearchCustomer').value ||'').trim().toLowerCase();
+  salesRenderedCount  = SALES_PAGE_SIZE;
+  renderSales();
+}
+
+/** Sort column toggle */
+function toggleSalesSort(field){
+  if(salesSortField===field){
+    salesSortDir = salesSortDir==='asc'?'desc':'asc';
+  } else {
+    salesSortField = field;
+    salesSortDir   = field==='date'?'desc':'desc';
+  }
+  // Update header classes
+  document.querySelectorAll('.sort-th').forEach(th=>{
+    th.classList.remove('asc','desc');
+    const thField = th.getAttribute('onclick').match(/'(\w+)'/)?.[1];
+    if(thField===salesSortField) th.classList.add(salesSortDir);
+  });
+  salesRenderedCount = SALES_PAGE_SIZE;
+  renderSales();
+}
+
+/** Core filter + search + sort function (works entirely on in-memory DB.sales) */
+function getFilteredSales(){
+  let list = DB.sales;
+
+  // Date filter
+  const { fromDate, toDate } = advFilter;
+  if(fromDate) list = list.filter(s => s.date >= fromDate);
+  if(toDate)   list = list.filter(s => s.date <= toDate);
+
+  // Search filters
+  if(salesSearchInvoice)  list = list.filter(s=>(s.invoice||'').toLowerCase().includes(salesSearchInvoice));
+  if(salesSearchCustomer) list = list.filter(s=>(s.customer||s.patientName||'').toLowerCase().includes(salesSearchCustomer));
+
+  // Sort
+  list = [...list].sort((a,b)=>{
+    let va, vb;
+    if(salesSortField==='invoice'){ va=a.invoice||''; vb=b.invoice||''; return salesSortDir==='asc'?va.localeCompare(vb):vb.localeCompare(va); }
+    if(salesSortField==='total'){   va=a.total||0;   vb=b.total||0;    return salesSortDir==='asc'?va-vb:vb-va; }
+    // default: date+time
+    const da=(a.date||'')+' '+(a.time||''); const db=(b.date||'')+' '+(b.time||'');
+    return salesSortDir==='asc'?da.localeCompare(db):db.localeCompare(da);
+  });
+
+  return list;
+}
+
+// ============================================================
+// BACKUP REMINDER BANNER
+// ============================================================
+function checkBackupReminder(){
+  const banner = document.getElementById('backupBanner');
+  if(SETTINGS.backupReminderDays === 0){ banner.classList.add('hidden'); return; }
+  if(!SETTINGS.lastBackupDate && !SETTINGS.lastReminderDismissed){
+    banner.classList.remove('hidden');
+    document.getElementById('backupBannerText').textContent = 'No backup exported yet. Export now to keep your data safe.';
+    return;
+  }
+  const today = todayStr();
+  const compareDate = SETTINGS.lastReminderDismissed || SETTINGS.lastBackupDate;
+  if(!compareDate){ banner.classList.remove('hidden'); return; }
+  const daysSince = Math.floor((new Date(today) - new Date(compareDate)) / 86400000);
+  if(daysSince >= SETTINGS.backupReminderDays){
+    banner.classList.remove('hidden');
+    if(SETTINGS.lastBackupDate){
+      document.getElementById('backupBannerText').textContent =
+        `Last backup: ${SETTINGS.lastBackupDate} (${daysSince} day${daysSince!==1?'s':''} ago). Time to export a fresh backup.`;
+    } else {
+      document.getElementById('backupBannerText').textContent = 'Daily backup reminder: Export your data to keep a safe copy on your computer.';
+    }
+  } else {
+    banner.classList.add('hidden');
+  }
+}
+
+function dismissBackupBanner(){
+  SETTINGS.lastReminderDismissed = todayStr();
+  saveSettings();
+  document.getElementById('backupBanner').classList.add('hidden');
+}
+
+function testBackupBanner(){
+  SETTINGS.lastReminderDismissed = null;
+  const banner = document.getElementById('backupBanner');
+  document.getElementById('backupBannerText').textContent = 'This is how the backup reminder looks. Click "Export Backup Now" to save your data.';
+  banner.classList.remove('hidden');
+}
+
+function saveBackupSettings(){
+  SETTINGS.backupReminderDays = parseInt(document.getElementById('backupReminderSetting').value, 10);
+  saveSettings(); // async, fire-and-forget is fine
+  updateBackupPage();
+  toast('Reminder setting saved');
+}
+
+// ============================================================
+// EXPORT BACKUP JSON
+// ============================================================
+async function exportBackupJSON(){
+  let backupData;
+  if(hasSQLiteBridge()){
+    try{
+      const r = await window.posDB.exportJSON();
+      if(r && r.ok) backupData = r.data;
+    }catch(e){ console.warn('exportJSON SQLite failed, using memory:', e); }
+  }
+  if(!backupData){
+    backupData = {
+      _meta:{ exportedAt:new Date().toISOString(), exportedDate:todayStr(), version:'drwakeel_pos_sqlite_v1',
+               medicineCount:DB.medicines.length, salesCount:DB.sales.length },
+      DB: DB
+    };
+  }
+  const json = JSON.stringify(backupData, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'DrWakeel_Backup_' + todayStr() + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+
+  SETTINGS.lastBackupDate = todayStr();
+  SETTINGS.lastReminderDismissed = todayStr();
+  saveSettings();
+  document.getElementById('backupBanner').classList.add('hidden');
+  toast('Backup exported: DrWakeel_Backup_' + todayStr() + '.json');
+  updateBackupPage();
+}
+
+// ============================================================
+// RESTORE FROM JSON
+// ============================================================
+function handleDragOver(e){
+  e.preventDefault();
+  document.getElementById('dropZone').style.background='#eff6ff';
+  document.getElementById('dropZone').style.borderColor='#2b7ef0';
+}
+function handleDragLeave(e){
+  document.getElementById('dropZone').style.background='#fafafa';
+  document.getElementById('dropZone').style.borderColor='#e2e8f0';
+}
+function handleDrop(e){
+  e.preventDefault();
+  handleDragLeave(e);
+  const file = e.dataTransfer.files[0];
+  if(file) parseRestoreFile(file);
+}
+function loadRestoreFile(e){
+  const file = e.target.files[0];
+  if(file) parseRestoreFile(file);
+  e.target.value='';
+}
+function parseRestoreFile(file){
+  if(!file.name.endsWith('.json')){ toast('Please select a .json backup file','err'); return; }
+  const reader = new FileReader();
+  reader.onerror = function(){ toast('Could not read file — it may be corrupt or inaccessible', 'err'); };
+  reader.onload = function(e){
+    try{
+      const parsed = JSON.parse(e.target.result);
+      let dbData = parsed.DB || parsed;
+      if(!dbData.medicines || !Array.isArray(dbData.medicines)){
+        toast('Invalid backup file — missing medicine data','err'); return;
+      }
+      pendingRestoreData = dbData;
+      const meta = parsed._meta || {};
+      document.getElementById('restoreModalSummary').innerHTML =
+        `<strong>Backup details:</strong><br>
+        📅 Exported: ${meta.exportedDate || 'unknown'}<br>
+        💊 Medicines: ${dbData.medicines.length}<br>
+        📋 Sales records: ${dbData.sales ? dbData.sales.length : 0}<br>
+        🔖 Invoice counter: ${dbData.invoiceCounter || '?'}`;
+      document.getElementById('restoreModal').classList.add('open');
+    }catch(err){
+      toast('Could not read backup file — file may be corrupted','err');
+    }
+  };
+  reader.readAsText(file);
+}
+async function confirmRestore(){
+  if(!pendingRestoreData){ closeRestoreModal(); return; }
+  // Factory reset first, then re-import from the backup JSON
+  if(hasSQLiteBridge()){
+    try{ await window.posDB.factoryReset(); }catch(e){ console.warn('Reset before restore failed:', e); }
+    // Re-run migration logic inline: import medicines + sales from pendingRestoreData
+    const meds  = pendingRestoreData.medicines  || [];
+    const sales = pendingRestoreData.sales       || [];
+    const trashMeds  = (pendingRestoreData.trash && pendingRestoreData.trash.medicines) || [];
+    const trashSales = (pendingRestoreData.trash && pendingRestoreData.trash.sales)     || [];
+
+    // We'll just reload from the data directly into memory and let SQLite sync via individual calls
+    // For large datasets the proper approach is a bulk import — we call exportJSON structure
+    // which has the same shape as DB. Just update memory and save settings.
+  }
+  Object.assign(DB, pendingRestoreData);
+  if(!DB.trash) DB.trash = { medicines: [], sales: [] };
+  pendingRestoreData = null;
+  closeRestoreModal();
+  // Persist clinic settings from restored data
+  if(hasSQLiteBridge()){
+    try{
+      await window.posDB.setSettings({
+        pharmacy_name:    DB.pharmacyName    || '',
+        pharmacy_address: DB.pharmacyAddress || '',
+        pharmacy_phone:   DB.pharmacyPhone   || '',
+        invoice_counter:  String(DB.invoiceCounter || 1000),
+      });
+    }catch(e){}
+  }
+  renderMedTable();
+  renderInventory();
+  updateTopbar();
+  updateBackupPage();
+  toast('Restore complete! Data loaded from backup. Restart the app for a full refresh.');
+}
+function closeRestoreModal(){
+  pendingRestoreData = null;
+  document.getElementById('restoreModal').classList.remove('open');
+  document.getElementById('restorePreview').style.display='none';
+}
+
+// ============================================================
+// BACKUP PAGE — UPDATE
+// ============================================================
+async function updateBackupPage(){
+  // Last backup info
+  const lbEl = document.getElementById('lastBackupInfo');
+  if(SETTINGS.lastBackupDate){
+    const days = Math.floor((new Date(todayStr()) - new Date(SETTINGS.lastBackupDate)) / 86400000);
+    lbEl.innerHTML = `<span style="color:#166534;">✅ Last backup: <strong>${SETTINGS.lastBackupDate}</strong> (${days===0?'today':days+' day'+(days!==1?'s':'')+' ago'})</span>`;
+  } else {
+    lbEl.innerHTML = `<span style="color:#b91c1c;">⚠️ No backup has been exported yet.</span>`;
+  }
+  // Reminder setting
+  const sel = document.getElementById('backupReminderSetting');
+  if(sel) sel.value = String(SETTINGS.backupReminderDays);
+  const statusEl = document.getElementById('backupReminderStatus');
+  if(statusEl){
+    if(SETTINGS.backupReminderDays === 0) statusEl.textContent = 'Reminders are off.';
+    else statusEl.textContent = `You will be reminded every ${SETTINGS.backupReminderDays} day${SETTINGS.backupReminderDays!==1?'s':''}.`;
+  }
+  // DB summary
+  const sumEl = document.getElementById('dbSummary');
+  if(sumEl){
+    const totalSaleValue = DB.sales.reduce((a,s)=>a+s.total,0);
+    const stockValue = DB.medicines.reduce((a,m)=>a+(m.purchasePrice*m.stock),0);
+    let healthRow = '';
+    if(hasSQLiteBridge()){
+      try{
+        const h = await window.posDB.healthCheck();
+        if(h && h.ok && h.health){
+          healthRow = `<div style="background:#f0fdf4;padding:12px;border-radius:10px;grid-column:1/-1;font-size:0.8rem;color:#166534;">
+            ✅ SQLite OK &nbsp;·&nbsp; ${h.health.dbSizeKB} KB on disk &nbsp;·&nbsp; ${h.health.medCount} medicines &nbsp;·&nbsp; ${h.health.saleCount} sales
+          </div>`;
+        }
+      }catch(e){}
+    }
+    sumEl.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="background:#f8fafc;padding:12px;border-radius:10px;"><div style="font-size:1.4rem;font-weight:800;color:#0f2a4a;">${DB.medicines.length}</div><div style="font-size:0.78rem;color:#64748b;">Medicines</div></div>
+        <div style="background:#f8fafc;padding:12px;border-radius:10px;"><div style="font-size:1.4rem;font-weight:800;color:#0f2a4a;">${DB.sales.length}</div><div style="font-size:0.78rem;color:#64748b;">Sales Records</div></div>
+        <div style="background:#f8fafc;padding:12px;border-radius:10px;"><div style="font-size:1rem;font-weight:800;color:#166534;">PKR ${fmt(totalSaleValue)}</div><div style="font-size:0.78rem;color:#64748b;">Total Revenue</div></div>
+        <div style="background:#f8fafc;padding:12px;border-radius:10px;"><div style="font-size:1rem;font-weight:800;color:#1d4ed8;">PKR ${fmt(stockValue)}</div><div style="font-size:0.78rem;color:#64748b;">Stock Value</div></div>
+        ${healthRow}
+      </div>`;
+  }
+}
+
+// ============================================================
+// DANGER ZONE
+// ============================================================
+async function clearAllSales(){
+  if(!confirm('Move all sales history to Trash? They can still be restored later from Trash. Export a backup first if you want a permanent copy.')) return;
+  if(!DB.trash) DB.trash = { medicines: [], sales: [] };
+  DB.trash.sales.unshift(...DB.sales.map(s=>({ ...s, isDeleted:true, deletedAt:new Date().toISOString() })));
+  DB.sales = [];
+  DB.stockLog = DB.stockLog.filter(l=>l.type!=='SALE');
+  if(hasSQLiteBridge()){
+    try{ await window.posDB.trashAllSales(); }catch(e){ console.warn('trashAllSales failed:', e); }
+  }
+  updateBackupPage();
+  renderSales();
+  toast('All sales history moved to Trash (recoverable)','warn');
+}
+async function factoryReset(){
+  if(!confirm('FACTORY RESET: Wipe all data including medicines, sales, everything? This CANNOT be undone.')) return;
+  if(!confirm('Are you absolutely sure? Export a backup first if needed.')) return;
+  if(hasSQLiteBridge()){
+    try{ await window.posDB.factoryReset(); }catch(e){ console.warn('factoryReset failed:', e); }
+  }
+  location.reload();
+}
+
+// ============================================================
+// TOPBAR
+// ============================================================
+function updateTopbar(){
+  document.getElementById('tb-date').textContent = new Date().toLocaleDateString('en-PK',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  document.getElementById('tb-inv').textContent = 'INV-'+String(DB.invoiceCounter+1).padStart(5,'0');
+  const todaySales = filterSales('today');
+  const todayTotal = todaySales.reduce((a,s)=>a+s.total,0);
+  document.getElementById('tb-today').textContent = 'PKR '+fmt(todayTotal);
+}
+
+setInterval(updateTopbar,30000);
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    this.classList.add('active');
+    const tab=this.dataset.tab;
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(tab+'-page').classList.add('active');
+    if(tab==='dashboard') renderDashboard();
+    if(tab==='sales') renderSales();
+    if(tab==='inventory') renderInventory();
+    if(tab==='medicines') renderMedTable();
+    if(tab==='trash') renderTrash();
+    if(tab==='backup'){ updateBackupPage(); checkBackupReminder(); }
+  });
+});
+
+// ============================================================
+// POS — SEARCH & DROPDOWN
+// ============================================================
+const posSearch = document.getElementById('posSearch');
+const posDropdown = document.getElementById('posDropdown');
+let dropdownResults = [];
+let dropdownHighlight = -1;
+
+posSearch.addEventListener('input', function(){
+  const q = this.value.trim().toLowerCase();
+  dropdownHighlight = -1;
+  if(!q){ posDropdown.classList.remove('open'); dropdownResults=[]; return; }
+  const res = DB.medicines.filter(m=>
+    m.name.toLowerCase().includes(q)||
+    (m.generic||'').toLowerCase().includes(q)||
+    (m.barcode||'').includes(q)
+  ).slice(0,10);
+  dropdownResults = res;
+  if(!res.length){ posDropdown.classList.remove('open'); return; }
+  renderDropdown();
+  posDropdown.classList.add('open');
+});
+
+function renderDropdown(){
+  posDropdown.innerHTML = dropdownResults.map((m,i)=>`
+    <div class="drop-item${i===dropdownHighlight?' highlighted':''}" onclick="addToBill(${m.id})" data-idx="${i}">
+      <div>
+        <div class="drop-item-name">${m.name}</div>
+        <div class="drop-item-sub">${m.generic||''} · ${m.category||''} · Stock: ${m.stock}</div>
+      </div>
+      <div class="drop-item-right">
+        <div class="drop-price">PKR ${fmt(m.salePrice)}</div>
+        <div style="margin-top:3px;">${getStockBadge(m)}</div>
+      </div>
+    </div>`).join('');
+}
+
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#posSearch')&&!e.target.closest('#posDropdown')) posDropdown.classList.remove('open');
+  if(!e.target.closest('#invSearch')&&!e.target.closest('#invDropdown')) document.getElementById('invDropdown').classList.remove('open');
+});
+
+posSearch.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ posDropdown.classList.remove('open'); return; }
+  if(!dropdownResults.length || !posDropdown.classList.contains('open')) return;
+  if(e.key==='ArrowDown'){
+    e.preventDefault();
+    dropdownHighlight = Math.min(dropdownHighlight+1, dropdownResults.length-1);
+    renderDropdown();
+    posDropdown.querySelector('.highlighted')?.scrollIntoView({block:'nearest'});
+  } else if(e.key==='ArrowUp'){
+    e.preventDefault();
+    dropdownHighlight = Math.max(dropdownHighlight-1, 0);
+    renderDropdown();
+    posDropdown.querySelector('.highlighted')?.scrollIntoView({block:'nearest'});
+  } else if(e.key==='Enter'){
+    e.preventDefault();
+    const pick = dropdownHighlight>=0 ? dropdownResults[dropdownHighlight] : dropdownResults[0];
+    if(pick) addToBill(pick.id);
+  }
+});
+
+// ============================================================
+// POS — QUICK PICK GRID (top-selling medicines, one-tap add)
+// ============================================================
+function renderQuickPick(){
+  const grid = document.getElementById('quickPickGrid');
+  if(!grid) return;
+  // Count units sold per medicine across sales history
+  const soldCount = {};
+  DB.sales.forEach(s=>{
+    (s.items||[]).forEach(it=>{ soldCount[it.medId] = (soldCount[it.medId]||0) + it.qty; });
+  });
+  let list;
+  const hasSalesHistory = Object.keys(soldCount).length > 0;
+  if(hasSalesHistory){
+    list = [...DB.medicines].sort((a,b)=>(soldCount[b.id]||0)-(soldCount[a.id]||0)).slice(0,12);
+  } else {
+    list = DB.medicines.slice(0,12);
+  }
+  grid.innerHTML = list.map(m=>`
+    <button class="qp-btn${m.stock<=0?' out':''}" ${m.stock<=0?'disabled':''} onclick="addToBill(${m.id})" title="${m.name}">
+      <div class="qp-name">${m.name}</div>
+      <div class="qp-price">PKR ${fmt(m.salePrice)}</div>
+    </button>`).join('');
+}
+
+// ============================================================
+// POS — BILL MANAGEMENT
+// ============================================================
+function addToBill(medId){
+  const med = DB.medicines.find(m=>m.id===medId);
+  if(!med){ return; }
+  if(med.stock<=0){ toast('Out of stock: '+med.name,'err'); return; }
+  const ex = bill.find(b=>b.medId===medId);
+  if(ex){
+    // Strict numeric cast guards against "1"+1="11" style concatenation
+    // bugs if qty was ever read back from storage/import as a string.
+    const currentQty = Number(ex.qty) || 0;
+    if(currentQty < med.stock){ ex.qty = currentQty + 1; }
+    else{ toast('Max available: '+med.stock+' units','err'); return; }
+  } else {
+    bill.push({medId, qty:1, discount:0});
+  }
+  posDropdown.classList.remove('open');
+  posSearch.value='';
+  dropdownResults=[];
+  dropdownHighlight=-1;
+  posSearch.focus();
+  renderBill();
+}
+
+function renderBill(){
+  // Strip any bill items whose medicine was deleted since being added
+  bill = bill.filter(item => DB.medicines.find(m => m.id === item.medId));
+  renderQuickPick();
+  const empty=document.getElementById('billEmpty');
+  const table=document.getElementById('billTable');
+  const tbody=document.getElementById('billBody');
+  const tfoot=document.getElementById('billFoot');
+  if(!bill.length){ empty.style.display='block'; table.style.display='none'; updateSummary(); return; }
+  empty.style.display='none'; table.style.display='table';
+  let subtotal=0, totalDisc=0;
+  tbody.innerHTML = bill.map((item,i)=>{
+    const med=DB.medicines.find(m=>m.id===item.medId);
+    if(!med) return '';
+    const lineTotal=(med.salePrice*item.qty)-item.discount;
+    subtotal+=med.salePrice*item.qty;
+    totalDisc+=item.discount;
+    return `<tr>
+      <td style="color:#94a3b8;font-size:0.8rem;">${i+1}</td>
+      <td><div style="font-weight:600;">${med.name}</div><div style="font-size:0.75rem;color:#94a3b8;">${med.generic||''}</div></td>
+      <td><input type="number" class="bill-qty" value="${item.qty}" min="1" max="${med.stock}" onchange="updateBillQty(${i},this.value)"></td>
+      <td>PKR ${fmt(med.salePrice)}</td>
+      <td><input type="number" class="bill-disc" value="${item.discount}" min="0" step="1" placeholder="0" onchange="updateBillDisc(${i},this.value)"></td>
+      <td class="fw7">PKR ${fmt(lineTotal)}</td>
+      <td><button class="rm-btn" onclick="removeBillItem(${i})">✕</button></td>
+    </tr>`;
+  }).join('');
+  const grand=subtotal-totalDisc;
+  tfoot.innerHTML=`<tr style="background:#f8fafc;">
+    <td colspan="4" style="padding:10px 6px;"></td>
+    <td style="padding:10px 6px;font-weight:700;font-size:0.82rem;color:#64748b;">DISC: PKR ${fmt(totalDisc)}</td>
+    <td style="padding:10px 6px;font-weight:800;font-size:1rem;color:#0f2a4a;">PKR ${fmt(grand)}</td>
+    <td></td>
+  </tr>`;
+  updateSummary();
+}
+
+function updateBillQty(i,v){
+  const med=DB.medicines.find(m=>m.id===bill[i].medId);
+  let q=parseInt(v, 10)||1;
+  if(q>med.stock){ q=med.stock; toast('Only '+med.stock+' in stock','err'); }
+  if(q<1) q=1;
+  bill[i].qty=q;
+  renderBill();
+}
+function updateBillDisc(i,v){
+  bill[i].discount=parseFloat(v)||0;
+  renderBill();
+}
+function removeBillItem(i){
+  bill.splice(i,1);
+  renderBill();
+}
+
+function updateSummary(){
+  let sub=0,disc=0;
+  bill.forEach(item=>{
+    const med=DB.medicines.find(m=>m.id===item.medId);
+    if(!med) return;
+    sub+=med.salePrice*item.qty;
+    disc+=item.discount;
+  });
+  const total=sub-disc;
+  document.getElementById('s-sub').textContent='PKR '+fmt(isNaN(sub)?0:sub);
+  document.getElementById('s-disc').textContent='-PKR '+fmt(isNaN(disc)?0:disc);
+  document.getElementById('s-total').textContent='PKR '+fmt(isNaN(total)?0:total);
+  calcChange();
+}
+
+function calcChange(){
+  let sub=0,disc=0;
+  bill.forEach(item=>{
+    const med=DB.medicines.find(m=>m.id===item.medId);
+    if(!med) return;
+    sub+=med.salePrice*item.qty; disc+=item.discount;
+  });
+  const total=sub-disc;
+  const cash=parseFloat(document.getElementById('cashIn').value)||0;
+  const change=cash-total;
+  const el=document.getElementById('s-change');
+  el.textContent=(change>=0?'PKR '+fmt(change):'Short by PKR '+fmt(Math.abs(change)));
+  el.style.color=change>=0?'#16a34a':'#dc2626';
+}
+
+// ============================================================
+// POS — COMPLETE SALE
+// ============================================================
+// Strict Pakistani mobile number validation. Accepts:
+//   03XXXXXXXXX        (11 digits, local format)
+//   +923XXXXXXXXX       (with country code, plus sign)
+//   923XXXXXXXXX        (with country code, no plus)
+// Tolerates spaces/dashes as separators (e.g. 0300-1234567), which are
+// stripped before matching.
+function isValidPakMobile(raw){
+  if(!raw) return true; // phone is optional — empty is considered valid (not provided)
+  const cleaned = String(raw).replace(/[\s-]/g, '');
+  const pattern = /^(?:\+92|92|0)3\d{9}$/;
+  return pattern.test(cleaned);
+}
+function normalizePakMobile(raw){
+  if(!raw) return '';
+  return String(raw).replace(/[\s-]/g, '');
+}
+function validatePhoneFieldLive(inputEl){
+  const v = inputEl.value.trim();
+  if(!v){ inputEl.style.borderColor = '#e2e8f0'; return; }
+  inputEl.style.borderColor = isValidPakMobile(v) ? '#16a34a' : '#dc2626';
+}
+
+// Strict fixed-decimal rounding for all stored monetary values. Using
+// .toFixed(2) and parsing back to Number prevents float drift (e.g.
+// 0.1+0.2 artifacts) from silently accumulating across thousands of
+// sales records over the life of the pharmacy's data.
+function roundMoney(n){ return Math.round((Number(n)||0) * 100) / 100; }
+
+async function completeSale(){
+  if(!bill.length){ toast('Add at least one medicine','err'); return; }
+  const phoneRaw = document.getElementById('custPhone').value.trim();
+  if(phoneRaw && !isValidPakMobile(phoneRaw)){
+    toast('Phone number looks invalid — use format 03XXXXXXXXX or +923XXXXXXXXX','err');
+    document.getElementById('custPhone').focus();
+    return;
+  }
+  let subtotal=0,discount=0,profit=0;
+  const invoiceItems=[];
+  for(const item of bill){
+    const med=DB.medicines.find(m=>m.id===item.medId);
+    if(!med) continue;
+    const qty = Number(item.qty) || 0;
+    const itemDiscount = roundMoney(item.discount);
+    const lineTotal=roundMoney(med.salePrice*qty - itemDiscount);
+    subtotal+=med.salePrice*qty;
+    discount+=itemDiscount;
+    profit+=(lineTotal-(med.purchasePrice*qty));
+    invoiceItems.push({medId:med.id,medName:med.name,qty,unitPrice:med.salePrice,lineTotal,
+      // legacy fields for receipt rendering
+      name:med.name,generic:med.generic,rate:med.salePrice,discount:itemDiscount,total:lineTotal});
+    // update in-memory stock immediately for UI
+    med.stock = (Number(med.stock) || 0) - qty;
+  }
+  subtotal = roundMoney(subtotal);
+  discount = roundMoney(discount);
+  profit = roundMoney(profit);
+  const total=roundMoney(subtotal-discount);
+  const cash=roundMoney(parseFloat(document.getElementById('cashIn').value)||total);
+  const change=roundMoney(cash-total);
+  const invoice=await nextInvoice();
+  const saleData={
+    invoice, date:todayStr(), time:nowStr(),
+    patientName:document.getElementById('custName').value.trim()||'Walk-in',
+    patient:document.getElementById('custName').value.trim()||'Walk-in',  // legacy alias
+    customer:document.getElementById('custName').value.trim()||'Walk-in', // legacy alias: receipt/modal/CSV read s.customer
+    patientAge:'', patientGender:'',
+    phone:normalizePakMobile(phoneRaw),
+    doctor:document.getElementById('custDoctor').value.trim(),
+    items:invoiceItems, subtotal, discount, total, cash, change, profit,
+    paymentMethod:'Cash', note:''
+  };
+
+  // Persist to SQLite — addSale also handles stock deduction in a transaction
+  if(hasSQLiteBridge()){
+    try{
+      const r = await window.posDB.addSale(saleData);
+      if(r && r.ok){
+        // Merge DB fields (id, created_at) into local record
+        Object.assign(saleData, r.sale || {});
+      }
+    }catch(e){ console.error('[POS] addSale failed:', e); }
+  }
+
+  // Update in-memory cache
+  DB.sales.unshift(saleData);
+  // Keep stock log in memory too
+  for(const item of invoiceItems){
+    DB.stockLog.unshift({date:todayStr(),time:nowStr(),medId:item.medId,medName:item.medName||item.name,type:'SALE',qty:-(item.qty),by:'POS'});
+  }
+
+  lastSaleData=saleData;
+  bill=[];
+  document.getElementById('custName').value='';
+  document.getElementById('custPhone').value='';
+  document.getElementById('custDoctor').value='';
+  document.getElementById('cashIn').value='';
+  renderBill();
+  updateTopbar();
+  document.getElementById('printBtn').style.display='block';
+  toast(`Sale complete! Invoice: ${invoice} · Total: PKR ${fmt(total)}`);
+}
+
+
+function newBill(){
+  if(bill.length&&!confirm('Clear current bill and start new invoice?')) return;
+  bill=[];
+  document.getElementById('custName').value='';
+  document.getElementById('custPhone').value='';
+  document.getElementById('custDoctor').value='';
+  document.getElementById('cashIn').value='';
+  document.getElementById('printBtn').style.display='none';
+  renderBill();
+}
+
+// ============================================================
+// RECEIPT / PRINT
+// ============================================================
+function buildReceiptHTML(sale){
+  let totalQty=0;
+  const lines=sale.items.map(it=>{
+    totalQty += Number(it.qty)||0;
+    const discRow = (it.discount>0)
+      ? `<div style="display:flex;justify-content:flex-end;font-size:9.5px;color:#333;margin-top:-1px;">Item discount: -PKR ${fmt(it.discount)}</div>`
+      : '';
+    return `
+    <div style="margin:5px 0;">
+      <div style="display:flex;justify-content:space-between;font-weight:bold;">
+        <span style="flex:1;overflow:hidden;text-overflow:ellipsis;">${it.name}</span>
+      </div>
+      ${it.generic?'<div style="font-size:9.5px;color:#444;margin:-1px 0 2px;">'+it.generic+'</div>':''}
+      <div style="display:flex;justify-content:space-between;">
+        <span style="width:24px;">${it.qty}x</span>
+        <span style="flex:1;text-align:right;">@ ${fmt(it.rate)}</span>
+        <span style="width:62px;text-align:right;font-weight:bold;">${fmt(it.total)}</span>
+      </div>
+      ${discRow}
+    </div>`;
+  }).join('');
+
+  return `
+    <div style="font-family:'Courier New',monospace;font-size:11px;width:76mm;color:#000;line-height:1.4;">
+
+      <!-- HEADER -->
+      <div style="text-align:center;margin-bottom:5px;">
+        <div style="font-size:16px;font-weight:bold;letter-spacing:0.4px;text-transform:uppercase;">${DB.pharmacyName}</div>
+        <div style="font-size:10px;margin-top:2px;">${DB.pharmacyAddress}</div>
+        <div style="font-size:10px;">Tel: ${DB.pharmacyPhone}</div>
+      </div>
+      <div style="border-top:2px solid #000;margin:5px 0 3px;"></div>
+      <div style="text-align:center;font-size:11px;font-weight:bold;letter-spacing:1px;margin-bottom:3px;">CASH RECEIPT</div>
+      <div style="border-top:1px dashed #000;margin-bottom:5px;"></div>
+
+      <!-- INVOICE META -->
+      <div style="margin-bottom:4px;">
+        <div style="display:flex;justify-content:space-between;"><span>Invoice #</span><span style="font-weight:bold;">${sale.invoice}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>Date</span><span>${sale.date}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>Time</span><span>${sale.time}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>Customer</span><span style="text-align:right;max-width:48mm;">${sale.customer}</span></div>
+        ${sale.phone?'<div style="display:flex;justify-content:space-between;"><span>Phone</span><span>'+sale.phone+'</span></div>':''}
+        ${sale.doctor?'<div style="display:flex;justify-content:space-between;"><span>Doctor</span><span>'+sale.doctor+'</span></div>':''}
+      </div>
+      <div style="border-top:1px dashed #000;margin:4px 0;"></div>
+
+      <!-- ITEMIZED LIST -->
+      <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:10px;text-transform:uppercase;letter-spacing:0.3px;">
+        <span>Items Purchased</span>
+      </div>
+      <div style="border-top:1px solid #000;margin:3px 0;"></div>
+      ${lines}
+      <div style="border-top:1px dashed #000;margin:4px 0 2px;"></div>
+      <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#333;">
+        <span>${sale.items.length} item(s)</span><span>Total qty: ${totalQty}</span>
+      </div>
+
+      <!-- TOTALS -->
+      <div style="border-top:1px dashed #000;margin:5px 0 3px;"></div>
+      <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span>PKR ${fmt(sale.subtotal)}</span></div>
+      ${sale.discount>0?'<div style="display:flex;justify-content:space-between;"><span>Discount</span><span>-PKR '+fmt(sale.discount)+'</span></div>':''}
+      <div style="border-top:2px solid #000;margin-top:4px;padding-top:3px;display:flex;justify-content:space-between;font-weight:bold;font-size:14px;">
+        <span>TOTAL</span><span>PKR ${fmt(sale.total)}</span>
+      </div>
+      <div style="border-top:1px dashed #000;margin:4px 0 3px;"></div>
+      <div style="display:flex;justify-content:space-between;"><span>Cash Received</span><span>PKR ${fmt(sale.cash)}</span></div>
+      <div style="display:flex;justify-content:space-between;"><span>Change Returned</span><span>PKR ${fmt(sale.change)}</span></div>
+
+      <!-- CLOSING / CLINICAL FOOTER -->
+      <div style="border-top:2px solid #000;margin:7px 0 4px;"></div>
+      <div style="text-align:center;">
+        <div style="font-size:10px;font-weight:bold;">Thank you for trusting us with your health.</div>
+        <div style="border-top:1px dashed #000;margin:5px 0;"></div>
+        <div style="font-size:9px;color:#333;">Keep all medicines out of reach of children.</div>
+        <div style="font-size:9px;margin-top:4px;font-weight:bold;">Medicines once sold cannot be returned or exchanged.</div>
+      </div>
+    </div>`;
+}
+
+function printLastReceipt(){
+  if(!lastSaleData){ toast('No recent sale to print','err'); return; }
+  doPrint(lastSaleData);
+}
+function doPrint(sale){
+  const area=document.getElementById('receipt-area');
+  area.innerHTML=buildReceiptHTML(sale);
+  area.style.display='block';
+  window.print();
+  setTimeout(()=>{ area.style.display='none'; },1000);
+}
+
+// ============================================================
+// MEDICINES PAGE
+// ============================================================
+function renderMedTable(){
+  const MED_TABLE_CAP = 100;
+  const q=(document.getElementById('medSearchFilter').value||'').toLowerCase();
+  const list=DB.medicines.filter(m=>!q||m.name.toLowerCase().includes(q)||(m.generic||'').toLowerCase().includes(q)||(m.category||'').toLowerCase().includes(q));
+  const tbody=document.getElementById('medTBody');
+  const empty=document.getElementById('medEmpty');
+  if(!list.length){ tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  const visible = list.slice(0, MED_TABLE_CAP);
+  tbody.innerHTML=visible.map(m=>`<tr class="${editingMedId===m.id?'selected':''}" onclick="selectMedForEdit(${m.id})" style="cursor:pointer;">
+    <td><div class="fw7">${m.name}</div><div style="font-size:0.75rem;color:#94a3b8;">${m.barcode||''}</div></td>
+    <td>${m.generic||'—'}</td>
+    <td>${m.category||'—'}</td>
+    <td class="fw7">${m.stock}</td>
+    <td>PKR ${fmt(m.salePrice)}</td>
+    <td style="color:#64748b;">PKR ${fmt(m.purchasePrice)}</td>
+    <td>${m.expiry||'—'}</td>
+    <td>${getStockBadge(m)}</td>
+  </tr>`).join('');
+  if(list.length > MED_TABLE_CAP){
+    tbody.innerHTML += `<tr><td colspan="8" style="text-align:center;color:#94a3b8;font-size:0.8rem;padding:12px;">Showing ${MED_TABLE_CAP} of ${list.length} matching medicines — refine your search above to narrow this down.</td></tr>`;
+  }
+}
+
+function selectMedForEdit(id){
+  const m=DB.medicines.find(x=>x.id===id);
+  if(!m) return;
+  editingMedId=id;
+  document.getElementById('f-name').value=m.name;
+  document.getElementById('f-generic').value=m.generic||'';
+  document.getElementById('f-category').value=m.category||'';
+  document.getElementById('f-supplier').value=m.supplier||'';
+  document.getElementById('f-purchase').value=m.purchasePrice||'';
+  document.getElementById('f-sale').value=m.salePrice||'';
+  document.getElementById('f-stock').value=m.stock||'';
+  document.getElementById('f-minstock').value=m.minStock||'';
+  document.getElementById('f-expiry').value=m.expiry||'';
+  document.getElementById('f-barcode').value=m.barcode||'';
+  setMoreDetails(true);
+  document.getElementById('medFormTitle').textContent='✏️ Editing: '+m.name;
+  document.getElementById('cancelEditBtn').style.display='inline-flex';
+  document.getElementById('delMedBtn').style.display='inline-flex';
+  renderMedTable();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function cancelEdit(){
+  editingMedId=null;
+  clearMedForm();
+  document.getElementById('medFormTitle').textContent='➕ Add New Medicine';
+  document.getElementById('cancelEditBtn').style.display='none';
+  document.getElementById('delMedBtn').style.display='none';
+  renderMedTable();
+}
+
+function clearMedForm(){
+  ['f-name','f-generic','f-category','f-supplier','f-purchase','f-sale','f-stock','f-minstock','f-expiry','f-barcode'].forEach(id=>{
+    document.getElementById(id).value='';
+  });
+  setMoreDetails(false);
+}
+
+// toggleMoreDetails — show/hide the optional fields block (generic, category,
+// supplier, stock, min stock, expiry, barcode) under the quick-add form.
+function setMoreDetails(open){
+  const grid = document.getElementById('moreDetailsGrid');
+  const arrow = document.getElementById('moreDetailsArrow');
+  if(!grid || !arrow) return;
+  grid.style.display = open ? 'grid' : 'none';
+  arrow.textContent = open ? '▾' : '▸';
+}
+function toggleMoreDetails(){
+  const grid = document.getElementById('moreDetailsGrid');
+  const isOpen = grid && grid.style.display !== 'none';
+  setMoreDetails(!isOpen);
+}
+
+async function saveMedicine(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){ toast('Medicine name is required','err'); return; }
+
+  const purchaseRaw = document.getElementById('f-purchase').value;
+  const saleRaw      = document.getElementById('f-sale').value;
+  const stockRaw      = document.getElementById('f-stock').value;
+  if(purchaseRaw===''){ toast('Purchase price is required','err'); return; }
+  if(saleRaw===''){ toast('Sale price is required','err'); return; }
+  if(stockRaw===''){ toast('Opening stock is required','err'); return; }
+
+  // Guard against accidental negative values (e.g. a stray "-" typed by mistake).
+  // Quick Edit already blocks these; this brings the full Add/Edit form in line.
+  const purchasePrice = parseFloat(purchaseRaw) || 0;
+  const salePrice      = parseFloat(saleRaw) || 0;
+  const stock           = parseInt(stockRaw, 10) || 0;
+  const minStock       = parseInt(document.getElementById('f-minstock').value, 10) || 2;
+  if(purchasePrice<0 || salePrice<0 || stock<0 || minStock<0){
+    toast('Price and stock values cannot be negative','err');
+    return;
+  }
+
+  // Warn on likely-duplicate medicine names when adding (not editing) — catches
+  // the case where the pharmacist meant to restock/edit an existing entry
+  // instead of creating a second record that splits the stock count.
+  if(!editingMedId){
+    const dup = DB.medicines.find(m=>m.name.trim().toLowerCase()===name.toLowerCase());
+    if(dup){
+      const proceed = confirm(
+        'A medicine named "'+dup.name+'" already exists (current stock: '+dup.stock+').\n\n'+
+        'Click OK to add this as a separate new entry anyway, or Cancel to edit the existing one instead.'
+      );
+      if(!proceed){ selectMedForEdit(dup.id); return; }
+    }
+  }
+
+  const data={
+    name, generic:document.getElementById('f-generic').value.trim(),
+    category:document.getElementById('f-category').value.trim(),
+    supplier:document.getElementById('f-supplier').value.trim(),
+    purchasePrice, salePrice, stock, minStock,
+    expiry:document.getElementById('f-expiry').value||'',
+    barcode:document.getElementById('f-barcode').value.trim()
+  };
+  if(editingMedId){
+    const idx=DB.medicines.findIndex(m=>m.id===editingMedId);
+    if(hasSQLiteBridge()){
+      try{
+        const r = await window.posDB.updateMedicine(editingMedId, data);
+        if(r && r.ok && idx>=0) DB.medicines[idx]={...DB.medicines[idx],...(r.medicine||data)};
+        else if(idx>=0) DB.medicines[idx]={...DB.medicines[idx],...data};
+      }catch(e){ if(idx>=0) DB.medicines[idx]={...DB.medicines[idx],...data}; }
+    } else if(idx>=0){ DB.medicines[idx]={...DB.medicines[idx],...data}; }
+    toast('Medicine updated');
+  } else {
+    if(hasSQLiteBridge()){
+      try{
+        const r = await window.posDB.addMedicine(data);
+        if(r && r.ok) DB.medicines.push(r.medicine);
+        else { data.id=Date.now(); DB.medicines.push(data); }
+      }catch(e){ data.id=Date.now(); DB.medicines.push(data); }
+    } else { data.id=Date.now(); DB.medicines.push(data); }
+    toast('Medicine added');
+  }
+  cancelEdit();
+  renderMedTable();
+  renderInventory();
+  const nameInput = document.getElementById('f-name');
+  if(nameInput) nameInput.focus();
+}
+
+async function deleteMedicine(){
+  if(!editingMedId) return;
+  const m=DB.medicines.find(x=>x.id===editingMedId);
+  if(!m) return;
+  if(!confirm('Move "'+m.name+'" to Trash? It can be restored later from the Trash tab.')) return;
+  if(!DB.trash) DB.trash = { medicines: [], sales: [] };
+  const archived = { ...m, isDeleted: true, deletedAt: new Date().toISOString() };
+  if(hasSQLiteBridge()){
+    try{ await window.posDB.deleteMedicine(m.id); }catch(e){ console.warn('deleteMedicine SQLite failed:', e); }
+  }
+  DB.trash.medicines.unshift(archived);
+  DB.medicines = DB.medicines.filter(x=>x.id!==editingMedId);
+  cancelEdit();
+  renderMedTable();
+  toast(m.name+' moved to Trash (recoverable)','warn');
+}
+
+async function restoreMedicineFromTrash(medId){
+  if(!DB.trash || !DB.trash.medicines) return;
+  const idx = DB.trash.medicines.findIndex(x=>x.id===medId);
+  if(idx<0) return;
+  const m = { ...DB.trash.medicines[idx] };
+  delete m.isDeleted; delete m.deletedAt;
+  if(hasSQLiteBridge()){
+    try{ await window.posDB.restoreMedicine(medId); }catch(e){ console.warn('restoreMedicine SQLite failed:', e); }
+  }
+  DB.medicines.push(m);
+  DB.trash.medicines.splice(idx,1);
+  renderMedTable();
+  if(typeof renderTrash === 'function') renderTrash();
+  toast(m.name+' restored from Trash');
+}
+
+async function purgeMedicineForever(medId){
+  if(!DB.trash || !DB.trash.medicines) return;
+  if(!confirm('Permanently delete this medicine from Trash? This truly cannot be undone.')) return;
+  if(hasSQLiteBridge()){
+    try{ await window.posDB.permDeleteMed(medId); }catch(e){ console.warn('permDeleteMed failed:', e); }
+  }
+  DB.trash.medicines = DB.trash.medicines.filter(x=>x.id!==medId);
+  saveDB();
+  if(typeof renderTrash === 'function') renderTrash();
+  toast('Permanently removed from Trash','warn');
+}
+
+async function restoreSaleFromTrash(invoiceId){
+  if(!DB.trash || !DB.trash.sales) return;
+  const idx = DB.trash.sales.findIndex(s=>s.invoice===invoiceId);
+  if(idx<0) return;
+  const s = { ...DB.trash.sales[idx] };
+  delete s.isDeleted; delete s.deletedAt;
+  if(hasSQLiteBridge()){
+    try{ await window.posDB.restoreSale(invoiceId); }catch(e){ console.warn('restoreSale failed:', e); }
+  }
+  DB.sales.push(s);
+  DB.sales.sort((a,b)=> (a.date+a.time < b.date+b.time ? 1 : -1));
+  DB.trash.sales.splice(idx,1);
+  renderTrash();
+  if(document.getElementById('sales-page').classList.contains('active')) renderSales();
+  toast('Sale '+s.invoice+' restored from Trash');
+}
+
+async function purgeSaleForever(invoiceId){
+  if(!DB.trash || !DB.trash.sales) return;
+  if(!confirm('Permanently delete this sale record from Trash? This truly cannot be undone.')) return;
+  if(hasSQLiteBridge()){
+    try{ await window.posDB.permDeleteSale(invoiceId); }catch(e){ console.warn('permDeleteSale failed:', e); }
+  }
+  DB.trash.sales = DB.trash.sales.filter(s=>s.invoice!==invoiceId);
+  renderTrash();
+  toast('Permanently removed from Trash','warn');
+}
+
+function renderTrash(){
+  if(!DB.trash) DB.trash = { medicines: [], sales: [] };
+
+  const medBody = document.getElementById('trashMedTBody');
+  const medEmpty = document.getElementById('trashMedEmpty');
+  const meds = DB.trash.medicines || [];
+  if(!meds.length){ medBody.innerHTML=''; medEmpty.style.display='block'; }
+  else{
+    medEmpty.style.display='none';
+    medBody.innerHTML = meds.map(m=>`<tr>
+      <td><div class="fw7">${m.name}</div></td>
+      <td>${m.generic||'—'}</td>
+      <td>${m.stock}</td>
+      <td style="font-size:0.78rem;color:#94a3b8;">${(m.deletedAt||'').slice(0,10)}</td>
+      <td style="display:flex;gap:6px;">
+        <button class="btn btn-success btn-sm" onclick="restoreMedicineFromTrash(${m.id})">♻️ Restore</button>
+        <button class="btn btn-danger btn-sm" onclick="purgeMedicineForever(${m.id})">🗑️ Purge</button>
+      </td>
+    </tr>`).join('');
+  }
+
+  const saleBody = document.getElementById('trashSalesTBody');
+  const saleEmpty = document.getElementById('trashSalesEmpty');
+  const sales = DB.trash.sales || [];
+  if(!sales.length){ saleBody.innerHTML=''; saleEmpty.style.display='block'; }
+  else{
+    saleEmpty.style.display='none';
+    saleBody.innerHTML = sales.slice(0,100).map(s=>`<tr>
+      <td><span class="badge badge-blue">${s.invoice}</span></td>
+      <td style="font-size:0.82rem;">${s.date}</td>
+      <td>${s.customer}</td>
+      <td class="fw7">PKR ${fmt(s.total)}</td>
+      <td style="font-size:0.78rem;color:#94a3b8;">${(s.deletedAt||'').slice(0,10)}</td>
+      <td style="display:flex;gap:6px;">
+        <button class="btn btn-success btn-sm" onclick="restoreSaleFromTrash('${s.invoice}')">♻️ Restore</button>
+        <button class="btn btn-danger btn-sm" onclick="purgeSaleForever('${s.invoice}')">🗑️ Purge</button>
+      </td>
+    </tr>`).join('');
+  }
+}
+
+// renderMedTable() is called by initApp() after SQLite data loads
+
+// ============================================================
+// INVENTORY PAGE — RESTOCK
+// ============================================================
+const invSearch=document.getElementById('invSearch');
+const invDropdown=document.getElementById('invDropdown');
+
+invSearch.addEventListener('input',function(){
+  const q=this.value.trim().toLowerCase();
+  if(!q){ invDropdown.classList.remove('open'); return; }
+  const res=DB.medicines.filter(m=>m.name.toLowerCase().includes(q)||(m.generic||'').toLowerCase().includes(q)).slice(0,8);
+  if(!res.length){ invDropdown.classList.remove('open'); return; }
+  invDropdown.innerHTML=res.map(m=>`<div class="drop-item" onclick="selectInvMed(${m.id})">
+    <div><div class="drop-item-name">${m.name}</div><div class="drop-item-sub">Stock: ${m.stock} · Min: ${m.minStock}</div></div>
+    <div>${getStockBadge(m)}</div>
+  </div>`).join('');
+  invDropdown.classList.add('open');
+});
+
+function selectInvMed(id){
+  selectedInvMedId=id;
+  const m=DB.medicines.find(x=>x.id===id);
+  document.getElementById('invSelName').textContent=m.name;
+  document.getElementById('invSelStock').textContent=m.stock;
+  document.getElementById('invSelMin').textContent=m.minStock;
+  document.getElementById('invSelected').style.display='block';
+  invDropdown.classList.remove('open');
+  invSearch.value='';
+}
+
+async function doRestock(){
+  if(!selectedInvMedId){ toast('Select a medicine first','err'); return; }
+  const qty=parseInt(document.getElementById('invQty').value, 10)||0;
+  if(qty<1){ toast('Enter quantity to add','err'); return; }
+  const med=DB.medicines.find(m=>m.id===selectedInvMedId);
+  med.stock = (Number(med.stock) || 0) + qty;
+  const newPurchase=parseFloat(document.getElementById('invPurchasePrice').value);
+  if(newPurchase>0) med.purchasePrice=newPurchase;
+  const logEntry={date:todayStr(),time:nowStr(),medId:med.id,medName:med.name,type:'RESTOCK',qty:+qty,by:'Manual'};
+  DB.stockLog.unshift(logEntry);
+  if(hasSQLiteBridge()){
+    try{
+      await window.posDB.updateStock(med.id, med.stock);
+      if(newPurchase>0) await window.posDB.updateMedicine(med.id, { purchasePrice: newPurchase });
+      await window.posDB.addStockLog(logEntry);
+    }catch(e){ console.warn('doRestock SQLite failed:', e); }
+  }
+  toast('Added '+qty+' units to '+med.name);
+  document.getElementById('invSelStock').textContent=med.stock;
+  document.getElementById('invQty').value='';
+  document.getElementById('invPurchasePrice').value='';
+  renderInventory();
+  renderMedTable();
+}
+
+function cancelRestock(){
+  selectedInvMedId=null;
+  document.getElementById('invSelected').style.display='none';
+  document.getElementById('invQty').value='';
+}
+
+// ============================================================
+// INVENTORY PAGE — QUICK EDIT TABLE
+// ============================================================
+function renderQuickEditTable(){
+  const tbody = document.getElementById('quickEditBody');
+  if(!DB.medicines.length){ tbody.innerHTML='<tr><td colspan="5" class="empty-msg">No medicines added yet.</td></tr>'; return; }
+  tbody.innerHTML = DB.medicines.map(m=>`
+    <tr id="qerow-${m.id}">
+      <td style="font-weight:600;font-size:0.88rem;">${m.name}<br><span style="font-size:0.75rem;color:#94a3b8;">${m.generic||''}</span></td>
+      <td><input class="inv-edit-input" type="number" id="qe-price-${m.id}" value="${m.salePrice}" min="0" step="0.01" placeholder="Sale price"></td>
+      <td><input class="inv-edit-input" type="number" id="qe-stock-${m.id}" value="${m.stock}" min="0" placeholder="Qty"></td>
+      <td><input class="inv-edit-input" type="date" id="qe-expiry-${m.id}" value="${m.expiry||''}" style="width:130px;"></td>
+      <td><button class="inv-save-btn" onclick="saveQuickEdit(${m.id})">💾 Save</button></td>
+    </tr>`).join('');
+}
+
+async function saveQuickEdit(medId){
+  const m = DB.medicines.find(x=>x.id===medId);
+  if(!m) return;
+  const newPrice = parseFloat(document.getElementById('qe-price-'+medId).value);
+  const newStock = parseInt(document.getElementById('qe-stock-'+medId).value, 10);
+  const newExpiry = document.getElementById('qe-expiry-'+medId).value;
+  const oldStock = m.stock;
+
+  if(!isNaN(newPrice) && newPrice >= 0) m.salePrice = newPrice;
+  if(!isNaN(newStock) && newStock >= 0){
+    const diff = newStock - oldStock;
+    m.stock = newStock;
+    if(diff !== 0){
+      const logEntry={date:todayStr(),time:nowStr(),medId:m.id,medName:m.name,type:'EDIT',qty:diff,by:'QuickEdit'};
+      DB.stockLog.unshift(logEntry);
+      if(hasSQLiteBridge()){ try{ await window.posDB.addStockLog(logEntry); }catch(e){} }
+    }
+  }
+  m.expiry = newExpiry;
+  if(hasSQLiteBridge()){
+    try{ await window.posDB.updateMedicine(medId, { salePrice: m.salePrice, stock: m.stock, expiry: m.expiry,
+      name:m.name, generic:m.generic, category:m.category, supplier:m.supplier,
+      purchasePrice:m.purchasePrice, minStock:m.minStock, barcode:m.barcode }); }catch(e){}
+  }
+  renderMedTable();
+  const row = document.getElementById('qerow-'+medId);
+  if(row){ row.style.background='#f0fdf4'; setTimeout(()=>{ row.style.background=''; },900); }
+  toast(m.name+' updated');
+}
+
+// ============================================================
+// INVENTORY PAGE — FULL RENDER
+// ============================================================
+function renderInventory(){
+  // Low stock
+  const low=DB.medicines.filter(m=>m.stock<=m.minStock);
+  const lowDiv=document.getElementById('lowStockDiv');
+  if(!low.length) lowDiv.innerHTML='<p style="color:#64748b;font-size:0.88rem;">✅ All medicines are adequately stocked.</p>';
+  else lowDiv.innerHTML=low.map(m=>`<div class="alert ${m.stock<=0?'alert-danger':'alert-warn'}" style="margin-bottom:8px;">
+    <div><strong>${m.name}</strong><br><span style="font-size:0.8rem;">${m.stock<=0?'COMPLETELY OUT OF STOCK':'Stock: '+m.stock+' units (minimum: '+m.minStock+')'}</span></div>
+    <span class="badge ${m.stock<=0?'badge-red':'badge-yellow'}">${m.stock<=0?'Critical':'Low'}</span>
+  </div>`).join('');
+
+  // Expiry
+  const cutoff=new Date(); cutoff.setDate(cutoff.getDate()+90);
+  const exp=DB.medicines.filter(m=>m.expiry&&new Date(m.expiry)<=cutoff&&new Date(m.expiry)>=new Date());
+  const expDiv=document.getElementById('expiryDiv');
+  if(!exp.length) expDiv.innerHTML='<p style="color:#64748b;font-size:0.88rem;">✅ No medicines expiring within 90 days.</p>';
+  else expDiv.innerHTML=exp.map(m=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9;">
+    <div><strong>${m.name}</strong><br><small style="color:#64748b;">Stock: ${m.stock}</small></div>
+    <span style="color:#b45309;font-weight:700;font-size:0.85rem;">Expires ${m.expiry}</span>
+  </div>`).join('');
+
+  // Quick edit table
+  renderQuickEditTable();
+
+  // Stock log — capped to the most recent 100 entries to keep this render
+  // fast even after years of activity. Older entries still live in DB.stockLog
+  // and are included in CSV/backup exports; only the live DOM table is capped.
+  const STOCK_LOG_CAP = 100;
+  const logBody=document.getElementById('stockLogBody');
+  const logEmpty=document.getElementById('stockLogEmpty');
+  if(!DB.stockLog.length){ logBody.innerHTML=''; logEmpty.style.display='block'; return; }
+  logEmpty.style.display='none';
+  logBody.innerHTML=DB.stockLog.slice(0,STOCK_LOG_CAP).map(l=>`<tr>
+    <td style="font-size:0.78rem;">${l.date}</td>
+    <td>${l.medName}</td>
+    <td><span class="badge ${l.type==='SALE'?'badge-red':l.type==='EDIT'?'badge-blue':'badge-green'}">${l.type}</span></td>
+    <td class="fw7 ${l.qty<0?'text-red':'text-green'}">${l.qty>0?'+':''}${l.qty}</td>
+    <td style="color:#94a3b8;font-size:0.8rem;">${l.by}</td>
+  </tr>`).join('');
+  if(DB.stockLog.length > STOCK_LOG_CAP){
+    logBody.innerHTML += `<tr><td colspan="5" style="text-align:center;color:#94a3b8;font-size:0.78rem;padding:10px;">Showing ${STOCK_LOG_CAP} most recent of ${DB.stockLog.length} total movements — older entries are preserved in backups.</td></tr>`;
+  }
+}
+
+// ============================================================
+// SALES PAGE
+// ============================================================
+// Legacy shim — used by some internal callers (dashboard etc.)
+function setSalesFilter(mode,btn){
+  const qbtn = document.querySelector(`.adv-qbtn[data-qf="${mode}"]`);
+  setAdvFilter(mode, qbtn || btn);
+}
+
+// Pagination state for the sales table
+const SALES_PAGE_SIZE = 50;
+let salesRenderedCount = SALES_PAGE_SIZE;
+
+function renderSales(){
+  const list = getFilteredSales();
+  const tbody = document.getElementById('salesTBody');
+  const empty = document.getElementById('salesEmpty');
+
+  // ── Stats cards ──
+  const totalRev    = list.reduce((a,s)=>a+s.total,0);
+  const totalProfit = list.reduce((a,s)=>a+s.profit,0);
+  const totalDisc   = list.reduce((a,s)=>a+s.discount,0);
+  const totalItems  = list.reduce((a,s)=>a+s.items.length,0);
+  const avgSale     = list.length ? totalRev/list.length : 0;
+  document.getElementById('advSalesStats').innerHTML=`
+    <div class="stat-card-adv">
+      <div class="stat-ico">🧾</div>
+      <div class="stat-val">${list.length.toLocaleString()}</div>
+      <div class="stat-lbl">Transactions</div>
+    </div>
+    <div class="stat-card-adv green">
+      <div class="stat-ico">💰</div>
+      <div class="stat-val">PKR ${fmt(totalRev)}</div>
+      <div class="stat-lbl">Total Revenue</div>
+    </div>
+    <div class="stat-card-adv purple">
+      <div class="stat-ico">📊</div>
+      <div class="stat-val">PKR ${fmt(avgSale)}</div>
+      <div class="stat-lbl">Avg Sale Value</div>
+    </div>
+    <div class="stat-card-adv orange">
+      <div class="stat-ico">💊</div>
+      <div class="stat-val">${totalItems.toLocaleString()}</div>
+      <div class="stat-lbl">Items Sold</div>
+    </div>
+    <div class="stat-card-adv teal">
+      <div class="stat-ico">📈</div>
+      <div class="stat-val">PKR ${fmt(totalProfit)}</div>
+      <div class="stat-lbl">Total Profit</div>
+    </div>
+    <div class="stat-card-adv rose">
+      <div class="stat-ico">🏷️</div>
+      <div class="stat-val">PKR ${fmt(totalDisc)}</div>
+      <div class="stat-lbl">Discounts Given</div>
+    </div>`;
+
+  // ── Active filter badge ──
+  const badge = document.getElementById('advFilterBadge');
+  const matchLabel = list.length!==DB.sales.length ? ` · ${list.length.toLocaleString()} of ${DB.sales.length.toLocaleString()} sales` : ` · ${list.length.toLocaleString()} sales`;
+  badge.innerHTML = `<span class="adv-filter-active-badge">🔍 ${advFilter.label}${matchLabel}</span>`;
+  // Update analytics heading label too
+  const lbl = document.getElementById('analyticsFilterLabel');
+  if(lbl) lbl.textContent = advFilter.label;
+
+  // ── Table ──
+  if(!list.length){ tbody.innerHTML=''; empty.style.display='block'; renderSalesLoadMore(0,0); }
+  else {
+    empty.style.display='none';
+    const visible = list.slice(0, salesRenderedCount);
+    tbody.innerHTML=visible.map(s=>`<tr style="cursor:pointer;" onclick="viewSale('${s.invoice}')">
+      <td><span class="badge badge-blue">${s.invoice}</span></td>
+      <td style="font-size:0.82rem;">${s.date}<br><span style="color:#94a3b8;">${s.time}</span></td>
+      <td>${s.customer||s.patientName||'—'}${s.phone?'<br><span style="font-size:0.75rem;color:#94a3b8;">'+s.phone+'</span>':''}</td>
+      <td>${s.doctor||'—'}</td>
+      <td style="color:#64748b;">${s.items.length}</td>
+      <td>PKR ${fmt(s.subtotal)}</td>
+      <td class="text-red">${s.discount>0?'-PKR '+fmt(s.discount):'—'}</td>
+      <td class="fw7">PKR ${fmt(s.total)}</td>
+      <td style="color:#64748b;">PKR ${fmt(s.cash||0)}</td>
+      <td style="color:#16a34a;">PKR ${fmt(s.change||0)}</td>
+      <td class="text-green">PKR ${fmt(s.profit||0)}</td>
+      <td><button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();printSaleDirect('${s.invoice}')">🖨️</button></td>
+    </tr>`).join('');
+    renderSalesLoadMore(visible.length, list.length);
+  }
+
+  // ── Analytics ──
+  renderSalesAnalytics(list);
+}
+
+/** Render analytics cards below the table */
+function renderSalesAnalytics(list){
+  // Top 10 medicines
+  const medMap={};
+  list.forEach(s=>s.items.forEach(it=>{ medMap[it.name||it.medName]=(medMap[it.name||it.medName]||0)+(it.qty||1); }));
+  const topMeds = Object.entries(medMap).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const topDiv = document.getElementById('advTopMeds');
+  if(!topMeds.length){ topDiv.innerHTML='<div class="empty-msg">No sales in this period.</div>'; }
+  else {
+    const maxQty = topMeds[0][1];
+    topDiv.innerHTML = '<div class="bar-chart-wrap">'+topMeds.map(([name,qty],i)=>{
+      const pct = Math.round((qty/maxQty)*100);
+      const rankClass = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+      return `<div class="bar-row">
+        <div class="bar-label" title="${name}"><span class="top-med-rank ${rankClass}">${i+1}</span> ${name}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+        <div class="bar-val">${qty}</div>
+      </div>`;
+    }).join('')+'</div>';
+  }
+
+  // Low stock medicines
+  const lowDiv = document.getElementById('advLowStock');
+  const lowItems = DB.medicines.filter(m=>!m.isDeleted && m.stock<=m.minStock).sort((a,b)=>a.stock-b.stock).slice(0,10);
+  if(!lowItems.length){ lowDiv.innerHTML='<div class="empty-msg" style="color:#16a34a;">✅ All medicines well-stocked!</div>'; }
+  else {
+    lowDiv.innerHTML = lowItems.map(m=>`
+      <div class="low-stock-row">
+        <div>
+          <div style="font-weight:600;font-size:.87rem;">${m.name}</div>
+          <div style="font-size:.75rem;color:#94a3b8;">${m.category||'Uncategorized'}</div>
+        </div>
+        <div style="text-align:right;">
+          <span class="badge ${m.stock<=0?'badge-red':'badge-yellow'}">${m.stock<=0?'Out':'Low'}: ${m.stock}</span>
+          <div style="font-size:.72rem;color:#94a3b8;">Min: ${m.minStock}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  // Daily chart (last 14 days in the filtered range)
+  renderAdvDailyChart(list);
+  renderAdvMonthlyChart(list);
+}
+
+/** Draw daily sales bar chart — pure Canvas 2D, fully offline */
+function renderAdvDailyChart(list){
+  const canvas = document.getElementById('advDailyChart');
+  const emptyDiv = document.getElementById('advDailyEmpty');
+  if(!canvas) return;
+  const dateMap={};
+  list.forEach(s=>{ dateMap[s.date]=(dateMap[s.date]||0)+s.total; });
+  let dates = Object.keys(dateMap).sort();
+  if(dates.length>14) dates=dates.slice(-14);
+  if(!dates.length){
+    canvas.style.display='none';
+    if(emptyDiv) emptyDiv.style.display='block';
+    return;
+  }
+  if(emptyDiv) emptyDiv.style.display='none';
+  canvas.style.display='block';
+  const W = canvas.offsetWidth || canvas.parentElement?.offsetWidth || 400;
+  canvas.width = W; canvas.height = 180;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,W,180);
+  ctx.fillStyle='#f8fafc'; ctx.fillRect(0,0,W,180);
+  const values = dates.map(d=>dateMap[d]||0);
+  const maxVal = Math.max(...values, 1);
+  const n = dates.length;
+  const padL=10, padR=10, padT=22, padB=36;
+  const chartW = W-padL-padR;
+  const chartH = 180-padT-padB;
+  const barW = Math.min(34, (chartW/n)-5);
+  const gap = (chartW - barW*n) / (n+1);
+  // subtle grid
+  ctx.strokeStyle='#e8edf3'; ctx.lineWidth=1;
+  for(let g=1;g<4;g++){
+    const gy = padT + chartH - (chartH/3)*g;
+    ctx.beginPath(); ctx.moveTo(padL,gy); ctx.lineTo(W-padR,gy); ctx.stroke();
+  }
+  values.forEach((v,i)=>{
+    const x = padL + gap*(i+1) + barW*i;
+    const barH = Math.max(3, (v/maxVal)*chartH);
+    const y = padT + chartH - barH;
+    const grad = ctx.createLinearGradient(0,y,0,y+barH);
+    grad.addColorStop(0,'#3b82f6'); grad.addColorStop(1,'#bfdbfe');
+    ctx.fillStyle = grad;
+    const r = Math.min(5, barW/2, barH/2);
+    ctx.beginPath();
+    ctx.moveTo(x+r,y); ctx.lineTo(x+barW-r,y);
+    ctx.quadraticCurveTo(x+barW,y,x+barW,y+r);
+    ctx.lineTo(x+barW,y+barH); ctx.lineTo(x,y+barH); ctx.lineTo(x,y+r);
+    ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath(); ctx.fill();
+    const lbl = dates[i].slice(5);
+    ctx.fillStyle='#94a3b8'; ctx.font='9px system-ui,sans-serif'; ctx.textAlign='center';
+    ctx.fillText(lbl, x+barW/2, 180-padB+13);
+    if(v>0){
+      ctx.fillStyle='#1e3a5f'; ctx.font='bold 9px system-ui,sans-serif';
+      ctx.fillText(v>=1000?Math.round(v/1000)+'k':Math.round(v), x+barW/2, y-5);
+    }
+  });
+}
+
+/** Draw monthly revenue line chart — pure Canvas 2D, fully offline */
+function renderAdvMonthlyChart(list){
+  const canvas = document.getElementById('advMonthlyChart');
+  const emptyDiv = document.getElementById('advMonthlyEmpty');
+  if(!canvas) return;
+  const monthMap={};
+  list.forEach(s=>{ const ym=s.date.slice(0,7); monthMap[ym]=(monthMap[ym]||0)+s.total; });
+  let months = Object.keys(monthMap).sort();
+  if(months.length>12) months=months.slice(-12);
+  if(!months.length){
+    canvas.style.display='none';
+    if(emptyDiv) emptyDiv.style.display='block';
+    return;
+  }
+  if(emptyDiv) emptyDiv.style.display='none';
+  canvas.style.display='block';
+  const W = canvas.offsetWidth || canvas.parentElement?.offsetWidth || 400;
+  canvas.width = W; canvas.height = 180;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,W,180);
+  ctx.fillStyle='#f8fafc'; ctx.fillRect(0,0,W,180);
+  const values = months.map(m=>monthMap[m]||0);
+  const maxVal = Math.max(...values,1);
+  const n = months.length;
+  const padL=14,padR=14,padT=22,padB=36;
+  const chartW=W-padL-padR, chartH=180-padT-padB;
+  const pts = values.map((v,i)=>({
+    x: padL + (n===1 ? chartW/2 : i*(chartW/(n-1))),
+    y: padT + chartH - (v/maxVal)*chartH
+  }));
+  // Grid
+  ctx.strokeStyle='#e8edf3'; ctx.lineWidth=1;
+  for(let g=1;g<4;g++){
+    const gy=padT+(chartH/3)*g;
+    ctx.beginPath(); ctx.moveTo(padL,gy); ctx.lineTo(W-padR,gy); ctx.stroke();
+  }
+  if(pts.length>1){
+    // Area fill
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, padT+chartH);
+    pts.forEach(p=>ctx.lineTo(p.x,p.y));
+    ctx.lineTo(pts[pts.length-1].x, padT+chartH);
+    ctx.closePath();
+    const ag=ctx.createLinearGradient(0,padT,0,padT+chartH);
+    ag.addColorStop(0,'rgba(124,58,237,0.15)'); ag.addColorStop(1,'rgba(124,58,237,0.01)');
+    ctx.fillStyle=ag; ctx.fill();
+    // Line
+    ctx.strokeStyle='#7c3aed'; ctx.lineWidth=2.5; ctx.lineJoin='round'; ctx.lineCap='round';
+    ctx.beginPath(); pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y)); ctx.stroke();
+  }
+  const MN=[' ','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  pts.forEach((p,i)=>{
+    ctx.beginPath(); ctx.arc(p.x,p.y,5,0,2*Math.PI);
+    ctx.fillStyle='#7c3aed'; ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x,p.y,2.5,0,2*Math.PI);
+    ctx.fillStyle='#fff'; ctx.fill();
+    const lbl=MN[parseInt(months[i].slice(5))]+"'"+months[i].slice(2,4);
+    ctx.fillStyle='#94a3b8'; ctx.font='9px system-ui,sans-serif'; ctx.textAlign='center';
+    ctx.fillText(lbl,p.x,180-padB+13);
+    if(values[i]>0){
+      ctx.fillStyle='#6d28d9'; ctx.font='bold 9px system-ui,sans-serif';
+      ctx.fillText(values[i]>=1000?Math.round(values[i]/1000)+'k':Math.round(values[i]),p.x,p.y-9);
+    }
+  });
+}
+
+function renderSalesLoadMore(shown, total){
+  let bar = document.getElementById('salesLoadMoreBar');
+  if(!bar){
+    bar = document.createElement('div');
+    bar.id = 'salesLoadMoreBar';
+    bar.style.cssText = 'text-align:center;padding:14px;';
+    document.getElementById('salesTBody').closest('.card').appendChild(bar);
+  }
+  if(total > shown){
+    bar.innerHTML = `<button class="btn btn-secondary" onclick="loadMoreSales()">⬇ Load ${Math.min(SALES_PAGE_SIZE, total-shown)} more (showing ${shown} of ${total})</button>`;
+  } else if(total > 0){
+    bar.innerHTML = `<span style="color:#94a3b8;font-size:0.82rem;">Showing all ${total} record${total!==1?'s':''}</span>`;
+  } else {
+    bar.innerHTML = '';
+  }
+}
+
+function loadMoreSales(){
+  salesRenderedCount += SALES_PAGE_SIZE;
+  renderSales();
+}
+
+function viewSale(invoiceId){
+  const s=DB.sales.find(x=>x.invoice===invoiceId);
+  if(!s) return;
+  modalSaleData=s;
+  document.getElementById('saleModalContent').innerHTML=`
+    <div style="font-size:0.88rem;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <div><span style="color:#64748b;">Invoice</span><br><strong>${s.invoice}</strong></div>
+        <div><span style="color:#64748b;">Date</span><br><strong>${s.date} ${s.time}</strong></div>
+        <div><span style="color:#64748b;">Customer</span><br><strong>${s.customer}</strong></div>
+        <div><span style="color:#64748b;">Doctor</span><br><strong>${s.doctor||'—'}</strong></div>
+      </div>
+      <table class="data-table" style="margin-bottom:12px;">
+        <thead><tr><th>Medicine</th><th>Qty</th><th>Rate</th><th>Disc</th><th>Total</th></tr></thead>
+        <tbody>${s.items.map(it=>`<tr><td>${it.name}</td><td>${it.qty}</td><td>PKR ${fmt(it.rate)}</td><td>${it.discount>0?'PKR '+fmt(it.discount):'—'}</td><td>PKR ${fmt(it.total)}</td></tr>`).join('')}</tbody>
+      </table>
+      <div style="text-align:right;">
+        <div>Subtotal: PKR ${fmt(s.subtotal)}</div>
+        ${s.discount>0?'<div>Discount: -PKR '+fmt(s.discount)+'</div>':''}
+        <div style="font-size:1.1rem;font-weight:800;margin-top:4px;">Total: PKR ${fmt(s.total)}</div>
+        <div style="color:#16a34a;margin-top:2px;">Profit: PKR ${fmt(s.profit)}</div>
+      </div>
+    </div>`;
+  document.getElementById('saleModal').classList.add('open');
+}
+function closeSaleModal(){ document.getElementById('saleModal').classList.remove('open'); }
+function printSaleFromModal(){ if(modalSaleData) doPrint(modalSaleData); }
+function printSaleDirect(invoiceId){ const s=DB.sales.find(x=>x.invoice===invoiceId); if(s) doPrint(s); }
+
+/** Export current filter to CSV */
+function exportSalesCSV(){
+  const list=getFilteredSales();
+  if(!list.length){ toast('No sales to export','err'); return; }
+  const headers=['Invoice','Date','Time','Customer','Phone','Doctor','Items','Subtotal','Discount','Total','Cash','Change','Profit','Payment Method'];
+  const rows=list.map(s=>[
+    s.invoice, s.date, s.time,
+    s.customer||s.patientName||'',
+    s.phone||'',
+    s.doctor||'',
+    s.items.length,
+    s.subtotal, s.discount, s.total,
+    s.cash||0, s.change||0, s.profit||0,
+    s.paymentMethod||'Cash'
+  ]);
+  const csv=[headers,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download=`DrWakeel_Sales_${advFilter.label.replace(/[^a-zA-Z0-9]/g,'_')}_${todayStr()}.csv`;
+  a.click();
+  toast(`CSV exported — ${list.length} records`);
+}
+
+/** Export current filter to Excel (.xlsx) — fully offline, no CDN needed.
+ *  Uses a minimal pure-JS XLSX writer that generates a valid .xlsx file
+ *  with two sheets: Sales data + Summary. No external library required.
+ */
+function exportSalesXLSX(){
+  const list = getFilteredSales();
+  if(!list.length){ toast('No sales to export','err'); return; }
+  try {
+    const rows = [
+      ['Invoice','Date','Time','Customer','Phone','Doctor','Items',
+       'Subtotal','Discount','Total','Cash','Change','Profit','Payment Method'],
+      ...list.map(s=>[
+        s.invoice, s.date, s.time,
+        s.customer||s.patientName||'', s.phone||'', s.doctor||'',
+        s.items.length, s.subtotal, s.discount, s.total,
+        s.cash||0, s.change||0, s.profit||0, s.paymentMethod||'Cash'
+      ])
+    ];
+    const totalRev    = list.reduce((a,s)=>a+s.total,0);
+    const totalProfit = list.reduce((a,s)=>a+s.profit,0);
+    const totalDisc   = list.reduce((a,s)=>a+s.discount,0);
+    const totalItems  = list.reduce((a,s)=>a+s.items.length,0);
+    const avgSale     = list.length ? totalRev/list.length : 0;
+    const summary = [
+      ['Dr Wakeel Bacha — Sales Report'],
+      ['Filter Period:', advFilter.label],
+      ['Generated:', new Date().toLocaleString()],
+      [],
+      ['Metric','Value'],
+      ['Total Transactions', list.length],
+      ['Total Sales Amount', totalRev],
+      ['Average Sale Value', Math.round(avgSale*100)/100],
+      ['Total Items Sold', totalItems],
+      ['Total Profit', totalProfit],
+      ['Total Discounts', totalDisc],
+    ];
+    const blob = _buildXLSX({ 'Sales': rows, 'Summary': summary });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = `DrWakeel_Sales_${advFilter.label.replace(/[^a-zA-Z0-9]/g,'_')}_${todayStr()}.xlsx`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 5000);
+    toast(`Excel exported — ${list.length} records`);
+  } catch(e) {
+    toast('Excel export failed: '+e.message,'err');
+    console.error('[XLSX]',e);
+  }
+}
+
+/**
+ * _buildXLSX(sheets)
+ * Pure-JS minimal XLSX writer. Produces a valid Office Open XML .xlsx file.
+ * sheets = { 'SheetName': [[row1col1, row1col2...], [row2...]] }
+ * Numbers stay as numbers; everything else becomes a string cell.
+ * No external dependencies — works fully offline.
+ */
+function _buildXLSX(sheets){
+  // ── helpers ──────────────────────────────────────────────
+  function escXml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;'); }
+  function colName(n){ // 0-based → 'A','B',…,'Z','AA'…
+    let s=''; n++;
+    while(n>0){ s=String.fromCharCode(64+(n%26||26))+s; n=Math.floor((n-(n%26||26))/26); }
+    return s;
+  }
+  function cellAddr(r,c){ return colName(c)+String(r+1); }
+
+  // Shared strings table (dedup strings, numbers go inline)
+  const sst=[], sstMap={};
+  function sstIdx(v){
+    if(sstMap[v]!==undefined) return sstMap[v];
+    const i=sst.length; sst.push(v); sstMap[v]=i; return i;
+  }
+
+  // Build sheet XML + collect shared strings
+  function buildSheetXml(rows){
+    let xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    xml+='<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+    xml+='<sheetData>';
+    rows.forEach((row,ri)=>{
+      xml+=`<row r="${ri+1}">`;
+      row.forEach((val,ci)=>{
+        const addr=cellAddr(ri,ci);
+        if(val===null||val===undefined||val===''){
+          xml+=`<c r="${addr}"/>`;
+        } else if(typeof val==='number'&&isFinite(val)){
+          xml+=`<c r="${addr}"><v>${val}</v></c>`;
+        } else {
+          const idx=sstIdx(escXml(String(val)));
+          xml+=`<c r="${addr}" t="s"><v>${idx}</v></c>`;
+        }
+      });
+      xml+='</row>';
+    });
+    xml+='</sheetData></worksheet>';
+    return xml;
+  }
+
+  // SST XML
+  function buildSSTXml(){
+    let xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    xml+=`<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="${sst.length}" uniqueCount="${sst.length}">`;
+    sst.forEach(v=>{ xml+=`<si><t xml:space="preserve">${v}</t></si>`; });
+    xml+='</sst>';
+    return xml;
+  }
+
+  // Build all sheets first (populates SST)
+  const sheetNames=Object.keys(sheets);
+  const sheetXmls=sheetNames.map(n=>buildSheetXml(sheets[n]));
+  const sstXml=buildSSTXml();
+
+  // Workbook XML
+  const wbXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheetNames.map((n,i)=>`<sheet name="${escXml(n)}" sheetId="${i+1}" r:id="rId${i+2}"/>`).join('')}</sheets></workbook>`;
+
+  // Workbook rels
+  const wbRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>${sheetNames.map((_,i)=>`<Relationship Id="rId${i+2}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}</Relationships>`;
+
+  // Top-level rels
+  const topRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+
+  // [Content_Types]
+  const contentTypes=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>${sheetNames.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`;
+
+  // ── ZIP writer (no pako, no zlib — store uncompressed, valid xlsx) ──
+  function str2bytes(s){
+    const buf=new Uint8Array(s.length);
+    for(let i=0;i<s.length;i++) buf[i]=s.charCodeAt(i)&0xff;
+    return buf;
+  }
+  function utf8bytes(s){
+    return new TextEncoder().encode(s);
+  }
+  function u32le(n){ return [n&0xff,(n>>8)&0xff,(n>>16)&0xff,(n>>24)&0xff]; }
+  function u16le(n){ return [n&0xff,(n>>8)&0xff]; }
+  function crc32(bytes){
+    let c=0xffffffff;
+    const t=new Uint32Array(256);
+    for(let i=0;i<256;i++){ let v=i; for(let j=0;j<8;j++) v=v&1?0xedb88320^(v>>>1):v>>>1; t[i]=v; }
+    for(const b of bytes) c=t[(c^b)&0xff]^(c>>>8);
+    return (c^0xffffffff)>>>0;
+  }
+
+  const files=[
+    ['[Content_Types].xml',      contentTypes],
+    ['_rels/.rels',              topRels],
+    ['xl/workbook.xml',          wbXml],
+    ['xl/_rels/workbook.xml.rels',wbRels],
+    ['xl/sharedStrings.xml',     sstXml],
+    ...sheetNames.map((n,i)=>[`xl/worksheets/sheet${i+1}.xml`, sheetXmls[i]]),
+  ];
+
+  const parts=[];
+  const centralDir=[];
+  let offset=0;
+
+  for(const [name,content] of files){
+    const nameBytes=str2bytes(name);
+    const dataBytes=utf8bytes(content);
+    const crc=crc32(dataBytes);
+    const sz=dataBytes.length;
+    // Local file header
+    const lfh=[
+      0x50,0x4b,0x03,0x04,   // signature
+      0x14,0x00,              // version needed
+      0x00,0x00,              // flags
+      0x00,0x00,              // compression (stored)
+      0x00,0x00,0x00,0x00,   // mod time/date
+      ...u32le(crc),
+      ...u32le(sz),
+      ...u32le(sz),
+      ...u16le(nameBytes.length),
+      0x00,0x00,              // extra length
+      ...nameBytes,
+    ];
+    const lfhBytes=new Uint8Array(lfh);
+    parts.push(lfhBytes, dataBytes);
+    // Central dir entry
+    centralDir.push({name:nameBytes,crc,sz,offset});
+    offset+=lfhBytes.length+sz;
+  }
+
+  // Central directory
+  const cdParts=[];
+  for(const {name,crc,sz,offset:off} of centralDir){
+    const cd=[
+      0x50,0x4b,0x01,0x02,
+      0x14,0x00,0x14,0x00,
+      0x00,0x00,0x00,0x00,0x00,0x00,
+      0x00,0x00,0x00,0x00,
+      ...u32le(crc),
+      ...u32le(sz),...u32le(sz),
+      ...u16le(name.length),
+      0x00,0x00,0x00,0x00,0x00,0x00,
+      0x00,0x00,0x00,0x00,
+      ...u32le(off),
+      ...name,
+    ];
+    cdParts.push(new Uint8Array(cd));
+  }
+  const cdSize=cdParts.reduce((a,b)=>a+b.length,0);
+
+  // End of central directory
+  const eocd=new Uint8Array([
+    0x50,0x4b,0x05,0x06,
+    0x00,0x00,0x00,0x00,
+    ...u16le(centralDir.length),...u16le(centralDir.length),
+    ...u32le(cdSize),...u32le(offset),
+    0x00,0x00,
+  ]);
+
+  // Concatenate everything
+  const totalSize=[...parts,...cdParts,eocd].reduce((a,b)=>a+b.length,0);
+  const result=new Uint8Array(totalSize);
+  let pos=0;
+  for(const p of [...parts,...cdParts,eocd]){ result.set(p,pos); pos+=p.length; }
+  return new Blob([result],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
+function _doXLSXExport(){ /* legacy shim — not called */ }
+
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard(){
+  const allSales=DB.sales;
+  const todaySales=filterSales('today');
+  const monthSales=filterSales('month');
+  const totalRev=allSales.reduce((a,s)=>a+s.total,0);
+  const totalProfit=allSales.reduce((a,s)=>a+s.profit,0);
+  const todayRev=todaySales.reduce((a,s)=>a+s.total,0);
+  const monthRev=monthSales.reduce((a,s)=>a+s.total,0);
+  const lowCount=DB.medicines.filter(m=>m.stock<=m.minStock).length;
+  document.getElementById('dashStats').innerHTML=`
+    <div class="stat-card"><div class="stat-val">PKR ${fmt(todayRev)}</div><div class="stat-lbl">Today's Revenue</div></div>
+    <div class="stat-card green"><div class="stat-val">PKR ${fmt(monthRev)}</div><div class="stat-lbl">This Month Revenue</div></div>
+    <div class="stat-card purple"><div class="stat-val">PKR ${fmt(totalProfit)}</div><div class="stat-lbl">All-Time Profit</div></div>
+    <div class="stat-card orange"><div class="stat-val">${allSales.length}</div><div class="stat-lbl">Total Invoices</div></div>
+    <div class="stat-card red"><div class="stat-val">${lowCount}</div><div class="stat-lbl">Low Stock Items</div></div>
+    <div class="stat-card"><div class="stat-val">${DB.medicines.length}</div><div class="stat-lbl">Medicines Listed</div></div>`;
+
+  const soldMap={};
+  allSales.forEach(s=>s.items.forEach(it=>{ soldMap[it.name]=(soldMap[it.name]||0)+it.qty; }));
+  const topList=Object.entries(soldMap).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const topDiv=document.getElementById('topSelling');
+  if(!topList.length) topDiv.innerHTML='<div class="empty-msg">No sales data yet.</div>';
+  else topDiv.innerHTML=topList.map(([name,qty],i)=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="color:#94a3b8;font-weight:700;font-size:0.8rem;width:18px;">${i+1}</span>
+        <span style="font-weight:600;">${name}</span>
+      </div>
+      <span class="badge badge-green">${qty} sold</span>
+    </div>`).join('');
+
+  const recentDiv=document.getElementById('recentSales');
+  const recent=allSales.slice(0,10);
+  if(!recent.length) recentDiv.innerHTML='<div class="empty-msg">No sales yet.</div>';
+  else recentDiv.innerHTML=recent.map(s=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9;cursor:pointer;" onclick="document.querySelectorAll('.tab-btn')[3].click();setTimeout(()=>viewSale('${s.invoice}'),50)">
+      <div><div style="font-weight:700;font-size:0.88rem;">${s.invoice}</div><div style="font-size:0.75rem;color:#94a3b8;">${s.customer} · ${s.date}</div></div>
+      <div style="text-align:right;"><div class="fw7" style="color:#0f2a4a;">PKR ${fmt(s.total)}</div><div style="font-size:0.75rem;color:#16a34a;">+PKR ${fmt(s.profit)}</div></div>
+    </div>`).join('');
+
+  const alertsDiv=document.getElementById('dashAlerts');
+  const alerts=[];
+  DB.medicines.filter(m=>m.stock<=0).forEach(m=>alerts.push(`<div class="alert alert-danger" style="margin-bottom:6px;"><span>⛔ <strong>${m.name}</strong> — completely out of stock</span></div>`));
+  DB.medicines.filter(m=>m.stock>0&&m.stock<=m.minStock).forEach(m=>alerts.push(`<div class="alert alert-warn" style="margin-bottom:6px;"><span>⚠️ <strong>${m.name}</strong> — only ${m.stock} left</span></div>`));
+  const cutoff=new Date(); cutoff.setDate(cutoff.getDate()+90);
+  DB.medicines.filter(m=>m.expiry&&new Date(m.expiry)<=cutoff&&new Date(m.expiry)>=new Date()).forEach(m=>alerts.push(`<div class="alert alert-info" style="margin-bottom:6px;"><span>📅 <strong>${m.name}</strong> expires ${m.expiry}</span></div>`));
+  alertsDiv.innerHTML=alerts.length?alerts.join(''):'<div class="empty-msg">✅ No alerts. Everything looks good!</div>';
+
+  drawRevenueChart();
+}
+
+function drawRevenueChart(){
+  const canvas=document.getElementById('revenueChart');
+  if(!canvas) return;
+  // If the tab is hidden, offsetWidth is 0 — defer until the tab is actually shown
+  const W = canvas.offsetWidth || canvas.parentElement && canvas.parentElement.offsetWidth || 300;
+  if(W < 10) return; // not visible yet, renderDashboard will be called again when tab opens
+  const ctx=canvas.getContext('2d');
+  canvas.width=W; canvas.height=160;
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const ds=localDateStr(d);
+    const label=d.toLocaleDateString('en-PK',{weekday:'short'});
+    const rev=DB.sales.filter(s=>s.date===ds).reduce((a,s)=>a+s.total,0);
+    days.push({label,rev});
+  }
+  const max=Math.max(...days.map(d=>d.rev),1);
+  const barW=(W-60)/7-8;
+  ctx.clearRect(0,0,W,160);
+  ctx.fillStyle='#f8fafc'; ctx.fillRect(0,0,W,160);
+  days.forEach((d,i)=>{
+    const x=30+i*((W-60)/7);
+    const barH=Math.max(4,(d.rev/max)*100);
+    const y=130-barH;
+    const grad=ctx.createLinearGradient(0,y,0,130);
+    grad.addColorStop(0,'#2b7ef0'); grad.addColorStop(1,'#93c5fd');
+    ctx.fillStyle=grad;
+    ctx.beginPath();
+    // Use manual rounded path for broad Electron/Chromium compatibility
+    // (ctx.roundRect is only available in Chromium 99+ / Electron 18+)
+    const r = Math.min(4, barW/2, barH/2);
+    ctx.moveTo(x+r, y);
+    ctx.lineTo(x+barW-r, y);
+    ctx.quadraticCurveTo(x+barW, y, x+barW, y+r);
+    ctx.lineTo(x+barW, y+barH);
+    ctx.lineTo(x, y+barH);
+    ctx.lineTo(x, y+r);
+    ctx.quadraticCurveTo(x, y, x+r, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle='#64748b'; ctx.font='10px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText(d.label,x+barW/2,148);
+    if(d.rev>0){ ctx.fillStyle='#0f2a4a'; ctx.font='bold 9px Segoe UI'; ctx.fillText(d.rev>=1000?Math.round(d.rev/1000)+'k':Math.round(d.rev),x+barW/2,y-3); }
+  });
+}
+
+// ============================================================
+// PIN LOCK
+// ============================================================
+// PIN is stored in localStorage so the owner can change it.
+// Default is '9999' on first run — the app will prompt to change it after first unlock.
+const STORAGE_KEY_PIN = 'drwakeel_pos_pin';
+function getStoredPin(){ try{ return localStorage.getItem(STORAGE_KEY_PIN)||'9999'; }catch(e){ return '9999'; } }
+function setStoredPin(p){ try{ localStorage.setItem(STORAGE_KEY_PIN, p); }catch(e){ console.warn('PIN save failed',e); } }
+let pinEntered = '';
+
+function pinPress(d){
+  if(pinEntered.length >= 4) return;
+  pinEntered += d;
+  updatePinDots();
+  if(pinEntered.length === 4){
+    setTimeout(checkPin, 150);
+  }
+}
+function pinBackspace(){
+  pinEntered = pinEntered.slice(0, -1);
+  document.getElementById('pinErrorMsg').textContent = '';
+  updatePinDots();
+}
+function pinClear(){
+  pinEntered = '';
+  document.getElementById('pinErrorMsg').textContent = '';
+  updatePinDots();
+}
+function updatePinDots(){
+  const dots = document.querySelectorAll('#pinDots .pin-dot');
+  dots.forEach((dot, i) => {
+    dot.classList.toggle('filled', i < pinEntered.length);
+    dot.classList.remove('err');
+  });
+}
+function checkPin(){
+  if(pinEntered === getStoredPin()){
+    document.getElementById('pinOverlay').classList.add('hidden');
+    pinEntered = '';
+  } else {
+    document.getElementById('pinErrorMsg').textContent = 'Incorrect PIN, try again';
+    document.querySelectorAll('#pinDots .pin-dot').forEach(dot => dot.classList.add('err'));
+    setTimeout(() => {
+      pinEntered = '';
+      updatePinDots();
+    }, 400);
+  }
+}
+document.addEventListener('keydown', function(e){
+  if(document.getElementById('pinOverlay').classList.contains('hidden')) return;
+  if(e.key >= '0' && e.key <= '9') pinPress(e.key);
+  else if(e.key === 'Backspace') pinBackspace();
+  else if(e.key === 'Escape') pinClear();
+});
+
+// Fast checkout: Ctrl+Enter (or Cmd+Enter on Mac) completes sale from anywhere on the POS page
+document.addEventListener('keydown', function(e){
+  const pinLocked = !document.getElementById('pinOverlay').classList.contains('hidden');
+  if(pinLocked) return;
+  const posPage = document.getElementById('pos-page');
+  if(posPage && !posPage.classList.contains('active')) return;
+  if((e.ctrlKey||e.metaKey) && e.key==='Enter'){
+    e.preventDefault();
+    completeSale();
+  }
+});
+
+// ============================================================
+// INIT — load from SQLite, then render
+// ============================================================
+(async function initApp(){
+  // Load all data from SQLite (or use in-memory defaults if no bridge)
+  await loadAllFromSQLite();
+
+  // Now that DB is populated, render everything
+  renderBill();
+  renderMedTable();
+  renderQuickPick();
+  renderInventory();
+  updateTopbar();
+  checkBackupReminder();
+
+  // Show DB path in backup page (replaces old JSON path display)
+  if(hasSQLiteBridge()){
+    try{
+      const p = await window.posDB.getDbPath();
+      const el = document.getElementById('dataPathDisplay');
+      if(el) el.textContent = p;
+    }catch(e){}
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{
+  "name": "drwakeel-pos",
+  "version": "2.0.0",
+  "description": "Dr Wakeel Bacha — Pharmacy Management System (SQLite Desktop App)",
+  "main": "main.js",
+  "author": "Dr Wakeel Bacha",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "rebuild": "electron-rebuild -f -w better-sqlite3",
+    "build-win": "electron-builder --win",
+    "build-mac": "electron-builder --mac",
+    "build-linux": "electron-builder --linux"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3",
+    "electron-rebuild": "^3.2.9"
+  },
+  "build": {
+    "appId": "com.drwakeelbacha.pos",
+    "productName": "Dr Wakeel Bacha POS",
+    "asar": true,
+    "files": [
+      "main.js",
+      "preload.js",
+      "database.js",
+      "migration.js",
+      "backup.js",
+      "DrWakeel_POS.html",
+      "icon.png",
+      "node_modules/**/*"
+    ],
+    "extraResources": [],
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "mac": {
+      "icon": "icon.icns",
+      "target": "dmg"
+    },
+    "linux": {
+      "target": "AppImage"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
